@@ -4,7 +4,14 @@ const L = require('../js/lib.js');
 const templates = require('../js/templates.js');
 
 test('inbyggda mallar använder inklistrat underlag i Microsoft Copilot Chat (Basic)', () => {
-  assert.ok(templates.length > 0);
+  assert.equal(templates.length, 48, 'library should contain the original and 24 additional templates');
+  assert.deepEqual(
+    templates.reduce((counts, template) => {
+      counts[template.category] = (counts[template.category] || 0) + 1;
+      return counts;
+    }, {}),
+    { Försäljning: 16, Bemanning: 16, Medarbetarenkäter: 16 }
+  );
   assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, 'template actions need unique IDs');
   for (const template of templates) {
     const text = `${template.description} ${template.tip} ${template.body}`;
@@ -13,6 +20,22 @@ test('inbyggda mallar använder inklistrat underlag i Microsoft Copilot Chat (Ba
     assert.match(template.body, /^Använd endast underlaget som jag klistrar in här\./, template.id);
     assert.match(template.body, /Utgå inte från att du har åtkomst till mina filer, min e-post, Teams eller butikens system\./, template.id);
     assert.match(template.body, /Redovisa resultatet direkt i chatten\./, template.id);
+  }
+});
+
+test('de nya mallarna täcker åtta nya frågor per arbetsområde', () => {
+  for (const [category, ids] of [
+    ['Försäljning', ['sales-price-volume', 'sales-returns', 'sales-stockout', 'sales-basket', 'sales-target-pace', 'sales-store-compare', 'sales-reconcile', 'sales-mix-plan']],
+    ['Bemanning', ['schedule-training', 'schedule-event', 'schedule-task-coverage', 'schedule-skills', 'schedule-seasonal', 'schedule-handover', 'schedule-hours-review', 'schedule-priority']],
+    ['Medarbetarenkäter', ['survey-question-audit', 'survey-response-rate', 'survey-privacy-check', 'survey-workload', 'survey-onboarding', 'survey-communication', 'survey-action-review', 'survey-facilitator']],
+  ]) {
+    for (const id of ids) {
+      const template = templates.find((item) => item.id === id);
+      assert.ok(template, `missing template ${id}`);
+      assert.equal(template.category, category, id);
+      assert.ok(template.tags.length >= 2, id);
+      assert.ok(template.tip.length > 0, id);
+    }
   }
 });
 
@@ -35,6 +58,11 @@ test('tabeller och bemanningsunderlag får flerradiga fält även i äldre egna 
     'sales_data', 'comparison_data', 'team_availability', 'staffing_requirements',
     'draft_schedule', 'scheduling_rules', 'opening_hours', 'labor_budget',
     'survey_data', 'comparison_survey_data', 'forecast_assumptions', 'coverage_gap',
+    'returdata', 'lagerdata', 'varukombinationer', 'butiksjämförelse', 'kassarapport', 'betalningssummering',
+    'eventuppgifter', 'efterfrågedata', 'utbildningsbehov', 'arbetslista', 'kompetensmatris',
+    'överlämningspunkter', 'planerade_timmar', 'arbetade_timmar', 'tidsregler', 'enkätfrågor',
+    'svarsantal', 'delningsutkast', 'introduktionsplan', 'kommunikationsrutiner', 'uppföljningsåtgärd',
+    'uppföljningsresultat', 'mötesramar', 'konfidentiell_rutin',
   ]) {
     assert.equal(L.isMultiline(name), true, name);
   }

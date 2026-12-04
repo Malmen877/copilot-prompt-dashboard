@@ -23,13 +23,13 @@ Tillgängliga funktioner och användningsgränser beror på kontot och organisat
 
 ## Arbetsområden
 
-Biblioteket innehåller 24 svenska mallar, åtta per arbetsområde. Varje kopierad instruktion ber Copilot att svara på svenska.
+Biblioteket innehåller 48 svenska mallar, 16 per arbetsområde. De täcker bland annat försäljningsmix, returer och varubrist; utbildning, kompetenstäckning och arbetsuppgifter; samt enkätfrågor, integritet och uppföljning. Varje kopierad instruktion ber Copilot att svara på svenska.
 
 | Område | Exempel på frågor |
 | --- | --- |
-| Försäljning | Hur gick gårdagen mot mål? Vilka varugrupper bidrog mest? När är det rusning? Vad visar kampanjen? |
-| Bemanning | Vilka roller saknar täckning? När kan personalen ta rast? Ryms ett föreslaget passbyte inom arbetstidsreglerna? |
-| Medarbetarenkäter | Vilka teman återkommer? Går två mätningar att jämföra? Vad kan teamet följa upp inom 30 dagar? |
+| Försäljning | Hur gick gårdagen mot mål? Vad förklarar försäljningsförändringen? Hur påverkar returer eller varubrist? |
+| Bemanning | Vilka roller saknar täckning? Ryms utbildning och arbetsuppgifter i schemat? Hur förbereder vi högsäsong? |
+| Medarbetarenkäter | Vilka teman återkommer? Är frågorna neutrala? Hur följer vi upp resultat integritetssäkert? |
 
 Ange period, valuta, definitioner och jämförelsetal för försäljning. För scheman behövs personalkoder, roller, tillgänglighet, minsta bemanning och butikens bindande regler för arbetstid och vila. För enkäter behövs bland annat frågor, skalor, antal tillfrågade och svarande samt organisationens minsta redovisningsgrupp. Utelämna resultat från för små grupper; en antalsgräns garanterar inte anonymitet.
 

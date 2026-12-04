@@ -39,7 +39,7 @@
   };
   const PALETTE = ['var(--text)', 'var(--muted)', 'var(--accent)'];
 
-  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes|data|definitions|availability|schedule|rules|hours|assumptions|budget|gap|actions|goals|uppgifter|förklaringar|öppettider|krav|tillgänglighet|regler|antaganden|underlag|lucka|förslag|åtgärder|förutsättningar|enkätmål/i;
+  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes|data|definitions|availability|schedule|rules|hours|assumptions|budget|gap|actions|goals|uppgifter|förklaringar|öppettider|krav|tillgänglighet|regler|antaganden|underlag|lucka|förslag|åtgärder|förutsättningar|enkätmål|varukombinationer|butiksjämförelse|kassarapport|betalningssummering|eventuppgifter|efterfrågedata|utbildningsbehov|arbetslista|kompetensmatris|överlämningspunkter|planerade_timmar|arbetade_timmar|tidsregler|enkätfrågor|svarsantal|delningsutkast|introduktionsplan|kommunikationsrutiner|uppföljningsåtgärd|uppföljningsresultat|mötesramar|konfidentiell_rutin/i;
 
   function escapeHtml(value) {
     return String(value)

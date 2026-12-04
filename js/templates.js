@@ -406,6 +406,392 @@ Pågående åtgärder, resursbehov och beslut vi behöver: {{åtgärdsunderlag}}
 Använd rubrikerna Sammanfattning, Styrkor, Utmaningar i arbetssättet, Underlag och osäkerheter, Pågående arbete samt Beslut som behövs.
 Skilj observationer från möjliga förklaringar. Uteslut uppgifter om enskilda. Föreslå när frågan bör följas upp utan att hitta på utfästelser.`,
     },
+    {
+      id: 'sales-price-volume',
+      title: 'Förklara försäljningsförändringen',
+      category: 'Försäljning',
+      description: 'Skilj mellan pris, antal sålda varor och sortimentsmix när omsättningen ändras.',
+      tags: ['pris', 'volym', 'sortimentsmix'],
+      tip: 'Använd samma artiklar och perioder. Ange pris efter rabatt och hur returer hanteras.',
+      body: `Förklara förändringen i butikens försäljning mellan två jämförbara perioder.
+
+Artikelkod, sålt antal, nettopris och nettoförsäljning per period: {{försäljningsdata}}
+Perioder, valuta, rabatter, returer och eventuella sortimentsförändringar: {{butiksuppgifter}}
+
+Bryt ned förändringen i kronor på prisförändring, volymförändring och sortimentsmix bara när underlaget stödjer det. Beskriv metod och antaganden och visa vilka delar som inte kan särskiljas.
+Redovisa resultatet i en tabell per artikel eller varugrupp och summera därefter totalen. Kontrollera att delarna stämmer med den totala försäljningsförändringen. Markera avrundningsskillnader och saknade jämförelseartiklar.`,
+    },
+    {
+      id: 'sales-returns',
+      title: 'Granska returer och återbetalningar',
+      category: 'Försäljning',
+      description: 'Se mönster i sammanställda returer och jämför dem med försäljning utan att identifiera kunder.',
+      tags: ['returer', 'återbetalning', 'varukvalitet'],
+      tip: 'Ta bort ordernummer, kunduppgifter och fritext som kan identifiera någon.',
+      body: `Granska butikens returer på gruppnivå.
+
+Sammanställda returer per datum, artikel eller varugrupp och returorsak: {{returdata}}
+Motsvarande sålda antal och nettoförsäljning: {{försäljningsdata}}
+Period, definitioner och ändringar i registreringen: {{butiksuppgifter}}
+
+Visa antal och belopp för returer, returandel med tydlig nämnare samt förändring över tid där jämförelsen är rimlig. Skilj kundval, felregistrering och möjliga produktproblem bara när orsaken finns dokumenterad.
+Lyft varugrupper som kan behöva kvalitetskontroll eller tydligare produktinformation. Dra inga slutsatser om enskilda kunder eller medarbetare och behandla inte registrerade returorsaker som bekräftade fakta.`,
+    },
+    {
+      id: 'sales-stockout',
+      title: 'Bedöm effekten av varubrist',
+      category: 'Försäljning',
+      description: 'Jämför försäljning under registrerade slut-i-lager-perioder med försiktigt valda referensdagar.',
+      tags: ['varubrist', 'lager', 'förlorad försäljning'],
+      tip: 'En beräknad missad försäljning är en osäker uppskattning, inte ett säkert utfall.',
+      body: `Undersök om registrerad varubrist kan ha påverkat försäljningen.
+
+Artikel, datum och tidsintervall då varan saknades samt lagerstatus: {{lagerdata}}
+Försäljning per artikel och tidsintervall: {{försäljningsdata}}
+Öppettider, kampanjer, leveranser och valda jämförelsedagar: {{butiksuppgifter}}
+
+Kontrollera att tidpunkter och artiklar går att koppla ihop. Jämför med jämförbara dagar och redovisa antal observationer och skillnader.
+Om du uppskattar möjlig utebliven försäljning, visa formel, referens och antagande om efterfrågan. Presentera intervallet som en osäker uppskattning, aldrig som faktisk förlorad omsättning. Avsluta med vad butiken kan kontrollera i lager- och kassadata.`,
+    },
+    {
+      id: 'sales-basket',
+      title: 'Hitta kompletterande varor',
+      category: 'Försäljning',
+      description: 'Undersök aggregerade köp där varor förekommer tillsammans och föreslå idéer för exponering.',
+      tags: ['varukombinationer', 'merförsäljning', 'exponering'],
+      tip: 'Använd summerade artikelkombinationer, aldrig kvitton med kund-, betalnings- eller orderuppgifter.',
+      body: `Undersök vilka varor som ofta förekommer tillsammans i butikens försäljning.
+
+Aggregerade artikelpar med antal köp tillsammans och antal köp för respektive artikel: {{varukombinationer}}
+Period, butik, artikelgrupper och eventuella kampanjer: {{butiksuppgifter}}
+
+Visa antal och andel gemensamma köp med tydliga nämnare. Jämför med hur ofta varje vara säljs separat så att vanliga varor inte automatiskt framstår som starka par.
+Föreslå högst tre enkla idéer för placering eller skyltning. Märk förslag som hypoteser att testa, inte bevisad merförsäljning. Be om underlag om definitionen av ett köp eller artikelpar är oklar.`,
+    },
+    {
+      id: 'sales-target-pace',
+      title: 'Räkna takten mot månadsmålet',
+      category: 'Försäljning',
+      description: 'Visa hittillsvarande utfall, återstående gap och nödvändig dagsförsäljning under återstående öppetdagar.',
+      tags: ['måluppföljning', 'månadsmål', 'dagsmål'],
+      tip: 'Ange vilka dagar butiken har öppet. En rak taktberäkning är inte en försäljningsprognos.',
+      body: `Visa butikens nuvarande takt mot försäljningsmålet.
+
+Försäljning per datum och periodens mål: {{försäljningsdata}}
+Återstående öppetdagar och planerade stängningar: {{öppettider}}
+Valuta, period och eventuella målkorrigeringar: {{butiksuppgifter}}
+
+Summera utfallet hittills, gapet till målet och återstående öppetdagar. Beräkna den genomsnittliga nettoförsäljning per återstående öppetdag som skulle krävas för att nå målet. Visa formeln och vad som händer om antalet öppetdagar är noll.
+Jämför den nödvändiga takten med tidigare dagsutfall, men kalla inte jämförelsen en prognos. Avsluta med vilka dagar eller antaganden butikschefen bör kontrollera.`,
+    },
+    {
+      id: 'sales-store-compare',
+      title: 'Jämför butiker på lika villkor',
+      category: 'Försäljning',
+      description: 'Jämför sammanställda nyckeltal mellan butiker med hänsyn till storlek, öppettider och period.',
+      tags: ['butiksjämförelse', 'nyckeltal', 'region'],
+      tip: 'Använd anonymiserade butikskoder och kontrollera att perioder, valutor och definitioner matchar.',
+      body: `Jämför resultaten mellan butiker utan att rangordna enskilda medarbetare.
+
+Anonymiserad butikskod, nettoförsäljning, mål, öppettimmar och kundbesök: {{butiksjämförelse}}
+Period, valuta, butiksyta och gemensamma definitioner: {{butiksuppgifter}}
+
+Kontrollera att perioder och mått är jämförbara. Visa total försäljning och lämpliga normaliserade mått, till exempel försäljning per öppettimme eller per kvadratmeter, bara när nämnaren finns och definitionerna matchar.
+Beskriv spridningen och vilka skillnader som kan bero på läge, öppettider, storlek eller sortiment. Undvik en enkel topplista. Föreslå vilka verksamhetsförhållanden en regionchef bör undersöka innan slutsatser dras.`,
+    },
+    {
+      id: 'sales-reconcile',
+      title: 'Stäm av dagskassan',
+      category: 'Försäljning',
+      description: 'Jämför kassarapport, betalningssummering, returer och insättning och hitta oförklarade differenser.',
+      tags: ['dagskassa', 'avstämning', 'betalningar'],
+      tip: 'Klistra endast in summerade belopp och koder. Ta bort kortnummer, transaktions-id och kunduppgifter.',
+      body: `Hjälp mig stämma av butikens dagskassa på totalnivå.
+
+Kassarapport med nettoförsäljning, moms, rabatter och returer: {{kassarapport}}
+Summering per betalningssätt och eventuell insättning: {{betalningssummering}}
+Datum, valuta och regler för avrundning och bokföring: {{butiksuppgifter}}
+
+Visa varje avstämningssteg med ingående belopp, formel, förväntat belopp och differens. Håll försäljning, moms, återbetalningar och betalningsflöden åtskilda.
+Hitta inte på orsaken till en differens. Lista vad jag bör kontrollera i kassans och betalningsleverantörens sammanställningar och markera vilka belopp som inte går att stämma av med underlaget.`,
+    },
+    {
+      id: 'sales-mix-plan',
+      title: 'Planera veckans fokus i butiken',
+      category: 'Försäljning',
+      description: 'Välj ett hanterbart fokusområde utifrån försäljning, lagerläge och veckans butiksaktiviteter.',
+      tags: ['veckoplan', 'sortiment', 'butiksaktiviteter'],
+      tip: 'Kombinera försäljningssiffror med bekräftad lagertillgång; efterfråga aldrig kunddata.',
+      body: `Hjälp mig välja ett konkret försäljningsfokus för butiksteamet den här veckan.
+
+Försäljning per varugrupp och relevanta mål: {{försäljningsdata}}
+Sammanställd lagertillgång och pågående leveranser: {{lagerdata}}
+Veckans öppettider, lokala aktiviteter och planerade exponeringar: {{butiksuppgifter}}
+
+Sammanfatta två tydligt belagda möjligheter och eventuella begränsningar i lagret. Föreslå ett primärt fokus och högst två kompletterande aktiviteter.
+Ange för varje aktivitet vad teamet kan göra, när det passar och vilket mått vi kan följa. Skilj ett mål från en prognos och anta inte att en aktivitet kommer att öka försäljningen utan uppföljning.`,
+    },
+    {
+      id: 'schedule-training',
+      title: 'Planera introduktion och utbildning',
+      category: 'Bemanning',
+      description: 'Lägg utbildningstillfällen runt butikens täckningskrav och den tillgänglighet som teamet angett.',
+      tags: ['introduktion', 'utbildning', 'kompetens'],
+      tip: 'Använd personalkoder och kompetensområden. Ta inte med namn, personalakter eller känsliga uppgifter.',
+      body: `Planera utbildning och introduktion utan att skapa luckor i butikens bemanning.
+
+Personalkoder, roller, kompetensområden och angiven tillgänglighet: {{tillgänglighet}}
+Utbildningar, längd, krav på handledare och möjliga tider: {{utbildningsbehov}}
+Butikens öppettider och minsta bemanning per roll: {{bemanningskrav}}
+Rast-, arbetstids- och schemaregler: {{schemaregler}}
+
+Föreslå ett utkast med utbildningstid, deltagarkoder, handledarroll och bemanningskontroll före, under och efter varje tillfälle.
+Visa vilka önskemål som inte ryms och varför. Be om saknade uppgifter om behörighet, arbetstid eller tillgänglighet i stället för att anta dem.`,
+    },
+    {
+      id: 'schedule-event',
+      title: 'Bemanna en kampanjdag eller ett event',
+      category: 'Bemanning',
+      description: 'Planera roller och täckning för ett tillfälligt högre kundflöde utan att dubbelboka personal.',
+      tags: ['event', 'kampanjdag', 'tillfällig bemanning'],
+      tip: 'Använd jämförbara flödesdata och ta med förberedelsetid, återställning och vanliga butikskrav.',
+      body: `Gör ett bemanningsutkast för butikens kampanjdag eller event.
+
+Datum, eventtider, öppettider och förberedelse- och återställningstid: {{eventuppgifter}}
+Förväntade arbetsmoment och jämförbart kundflöde: {{efterfrågedata}}
+Personalkoder, roller, behörigheter och bekräftad tillgänglighet: {{tillgänglighet}}
+Vanliga täckningskrav och arbetstidsregler: {{schemaregler}}
+
+Visa behövda roller per tidsintervall, utkast till bemanning och kontroll av raster, överlapp, öppning och stängning. Skilj uppskattad efterfrågan från bekräftade bokningar.
+Om bemanningen inte räcker, visa exakt vilket intervall och vilken roll som saknar täckning. Gör inga antaganden om extrapass eller samtycke.`,
+    },
+    {
+      id: 'schedule-task-coverage',
+      title: 'Få plats med butikens arbetsuppgifter',
+      category: 'Bemanning',
+      description: 'Fördela leveranser, påfyllning och andra uppgifter i schemat utan att tappa nödvändig kundtäckning.',
+      tags: ['arbetsuppgifter', 'påfyllning', 'prioritering'],
+      tip: 'Ange uppskattad tidsåtgång och sista tidpunkt. Markera osäkra uppskattningar som ungefärliga.',
+      body: `Planera butikens arbetsuppgifter mot tillgänglig arbetstid och kundtäckning.
+
+Uppgifter, uppskattad tidsåtgång, deadline och nödvändig roll: {{arbetslista}}
+Schema med personalkoder, raster och behörigheter: {{schemautkast}}
+Minsta bemanning per roll och tidsintervall: {{bemanningskrav}}
+Prioriteringar, öppettider och arbetstidsregler: {{schemaregler}}
+
+Visa tillgängliga arbetstimmar per intervall och lägg ett förslag på när uppgifterna kan utföras. Räkna inte personal på rast eller upptagen i en samtidig roll som tillgänglig.
+Skilj uppskattningar från fasta tider. Om uppgifterna inte ryms, visa vad som behöver senareläggas eller vilket beslut som krävs; skapa inte obetalda timmar eller obemannade kundtider.`,
+    },
+    {
+      id: 'schedule-skills',
+      title: 'Kontrollera roll- och kompetenstäckningen',
+      category: 'Bemanning',
+      description: 'Se om varje arbetspass har täckning för de roller och behörigheter butiken själv anger.',
+      tags: ['roller', 'kompetensmatris', 'täckning'],
+      tip: 'Beskriv bara aktuell behörighet per personalkod; gör ingen värdering av medarbetare.',
+      body: `Kontrollera rolltäckningen i butikens schema.
+
+Schema med personalkoder, roller och tider: {{schemautkast}}
+Bekräftade behörigheter per personalkod: {{kompetensmatris}}
+Obligatoriska roller och minsta täckning per tidsintervall: {{bemanningskrav}}
+Regler för raster och överlämning mellan pass: {{schemaregler}}
+
+Gör en matris över tid och obligatorisk roll. Markera varje intervall som täckt, saknar täckning eller okänt. Räkna bort raster och kräv överlapp för överlämning bara om det anges.
+Lista de pass där ansvarig chef behöver ordna behörig ersättare eller ändra arbetsfördelningen. Dra inga slutsatser om prestation eller framtida potential.`,
+    },
+    {
+      id: 'schedule-seasonal',
+      title: 'Förbered bemanningen inför högsäsong',
+      category: 'Bemanning',
+      description: 'Ta fram en plan för högre efterfrågan med historik, kända aktiviteter och tydliga osäkerheter.',
+      tags: ['högsäsong', 'kapacitetsplanering', 'framförhållning'],
+      tip: 'Utgå från flera jämförbara perioder och de resurser som faktiskt är bekräftade.',
+      body: `      Förbered butikens bemanningsplan inför {{högsäsongperiod}}.
+
+Kundflöde, arbetsmoment och öppettider från jämförbara perioder: {{efterfragedata}}
+Kända kampanjer, leveranser, lokala aktiviteter och ändrade öppettider: {{eventuppgifter}}
+Bekräftad bemanning, roller och tillgänglighet: {{tillgänglighet}}
+Minimikrav och regler för arbetstid, raster och vila: {{schemaregler}}
+
+Visa ett grundscenario och, bara om jag anger underlag, ett högre efterfrågescenario. Redovisa antaganden, bemanningsgap per intervall och beslut som behöver tas i god tid.
+Behandla inte historiska arbetspass som bekräftad tillgänglighet framåt och anta inte att någon kan arbeta övertid.`,
+    },
+    {
+      id: 'schedule-handover',
+      title: 'Planera överlämning mellan arbetspass',
+      category: 'Bemanning',
+      description: 'Reservera tid för viktiga överlämningar utan att skapa dubbla ansvar eller obemannade roller.',
+      tags: ['överlämning', 'passbyte', 'kontinuitet'],
+      tip: 'Ta med operativa punkter, inte personärenden eller detaljer om kunder.',
+      body: `Planera en tydlig överlämning mellan butikens arbetspass.
+
+Pass med personalkoder och ansvariga roller: {{schemautkast}}
+Arbetsmoment som kräver överlämning och uppskattad tidsåtgång: {{överlämningspunkter}}
+Obligatorisk rolltäckning under öppettid: {{bemanningskrav}}
+Regler för överlapp, raster och arbetstid: {{schemaregler}}
+
+Föreslå en kort checklista och nödvändig överlappstid bara där den ryms i schemat. Visa vem som lämnar respektive tar över varje operativ punkt.
+Om roller blir otäckta eller överlapp saknas, markera konflikten och föreslå beslut för butikschefen. Lägg inte till obetald tid.`,
+    },
+    {
+      id: 'schedule-hours-review',
+      title: 'Jämför planerade och arbetade timmar',
+      category: 'Bemanning',
+      description: 'Hitta skillnader mellan schemat och summerad arbetstid utan att dra slutsatser om enskilda.',
+      tags: ['arbetstid', 'planering', 'avvikelse'],
+      tip: 'Använd aggregerade timmar per pass eller personalkod och följ organisationens regler för tidsdata.',
+      body: `Jämför planerad och faktiskt arbetad tid på ett sakligt sätt.
+
+Planerade timmar per datum, roll eller personalkod: {{planerade_timmar}}
+Summerad arbetad tid för samma period och nivå: {{arbetade_timmar}}
+Definition av betalda raster, frånvaro och avrundning: {{tidsregler}}
+
+Visa skillnader i timmar per jämförbar grupp och summera endast när nivåerna inte dubbelräknas. Kontrollera att perioder och definitioner stämmer.
+Beskriv vad som behöver verifieras i tidrapporterna och vilka operativa mönster som kan behöva följas upp. Gissa inte orsaker, värdera inte individer och dra inga slutsatser om avtalsbrott utan angivna regler och fullständigt underlag.`,
+    },
+    {
+      id: 'schedule-priority',
+      title: 'Prioritera dagens butiksgöromål',
+      category: 'Bemanning',
+      description: 'Gör en realistisk dagsplan när leveranser, kundtider och teamets kapacitet konkurrerar.',
+      tags: ['dagsplan', 'prioritering', 'kapacitet'],
+      tip: 'Märk tidsåtgången som uppskattad eller bekräftad och lämna plats för oförutsedda kundbehov.',
+      body: `Hjälp mig prioritera butikens arbetsuppgifter under dagens pass.
+
+Personalkoder, roller, pass och raster: {{schemautkast}}
+Uppgifter, uppskattad tidsåtgång, deadlines och beroenden: {{arbetslista}}
+Minsta kund- och rolltäckning under öppettiden: {{bemanningskrav}}
+Dagens leveranser, möten och praktiska begränsningar: {{butiksuppgifter}}
+
+Summera disponibel arbetstid utan raster och samtidiga åtaganden. Dela upp arbetet i måste göras, bör göras och kan vänta. Föreslå ordning och ansvarig roll, inte personbedömningar.
+Lämna marginal för kundbehov. Om uppgifterna överstiger tiden, visa gapet och be mig välja vad som ska flyttas fram.`,
+    },
+    {
+      id: 'survey-question-audit',
+      title: 'Granska enkätfrågorna före utskick',
+      category: 'Medarbetarenkäter',
+      description: 'Hitta ledande, dubbla eller svårtolkade frågor och föreslå neutrala formuleringar.',
+      tags: ['frågekvalitet', 'enkätdesign', 'neutralitet'],
+      tip: 'Dela utkast till frågor, inte tidigare enskilda svar.',
+      body: `Granska utkastet till butikens medarbetarenkät innan utskick.
+
+Frågor, svarsalternativ och svarsskala: {{enkätfrågor}}
+Syfte, målgrupp och plan för hur resultat ska redovisas: {{enkätuppgifter}}
+
+Markera frågor som är ledande, innehåller flera frågor i en, använder otydliga tidsperioder eller saknar relevanta svarsalternativ.
+Föreslå en neutral omskrivning och förklara vad varje fråga mäter. Kontrollera att skalan är konsekvent och att ”ej relevant” eller ”vill inte svara” kan väljas där det passar.
+Föreslå inga demografiska frågor eller uppdelningar som kan röja vem som svarat.`,
+    },
+    {
+      id: 'survey-response-rate',
+      title: 'Förstå vilka som svarade',
+      category: 'Medarbetarenkäter',
+      description: 'Räkna svarsfrekvens och resonera om bortfall utan att gissa vad de som inte svarade tycker.',
+      tags: ['svarsfrekvens', 'bortfall', 'urval'],
+      tip: 'Ange antal inbjudna och svarande samt eventuella definitioner för ogiltiga eller ofullständiga svar.',
+      body: `Bedöm svarsfrekvensen i butikens medarbetarenkät.
+
+Antal inbjudna, antal svar och antal fullständiga svar per fråga: {{svarsantal}}
+Insamlingsperiod, påminnelser, frivillighet och eventuella bortfallsdefinitioner: {{enkätuppgifter}}
+
+Beräkna svarsfrekvens med tydlig täljare och nämnare. Skilj personer som svarade från fullständiga enkäter och från antal svar per fråga.
+Beskriv vad svarsfrekvensen kan och inte kan säga. Lista möjliga skevheter som frågor att undersöka, inte som fakta om dem som avstod. Föreslå ett integritetsvänligt sätt att bjuda in fler svar utan påtryckningar eller spårning av individer.`,
+    },
+    {
+      id: 'survey-privacy-check',
+      title: 'Kontrollera enkätsammanställningen före delning',
+      category: 'Medarbetarenkäter',
+      description: 'Leta efter små grupper, igenkännbara fritextsvar och uppgifter som kan röja deltagare.',
+      tags: ['integritet', 'avidentifiering', 'delning'],
+      tip: 'Använd ett testexempel eller redan avidentifierat utkast. Lägg inte in råa personaluppgifter i Copilot.',
+      body: `Granska den här planerade enkätsammanställningen innan den delas med teamet.
+
+Utkast till sammanställning, tabeller och avidentifierade temaparafraser: {{delningsutkast}}
+Mottagare, sammanhang, antal svar per redovisad grupp och godkänd minsta gruppstorlek: {{enkätuppgifter}}
+
+Leta efter små celler, kombinationer som kan avslöja en liten grupp, detaljer i fritext som känns igen och totaler där en undertryckt grupp kan räknas fram.
+Visa exakt vilken del som bör tas bort, slås ihop eller skrivas om. Om underlaget inte räcker för att bedöma risken, säg det tydligt. Påstå aldrig att en sammanställning är anonym bara för att namn saknas.`,
+    },
+    {
+      id: 'survey-workload',
+      title: 'Undersök återkoppling om arbetsbelastning',
+      category: 'Medarbetarenkäter',
+      description: 'Skilj mellan återkommande belastningstoppar, organisatoriska hinder och öppna frågor.',
+      tags: ['arbetsbelastning', 'bemanning', 'arbetsflöde'],
+      tip: 'Använd godkända sammanställningar och håll svar på gruppnivå. Använd inte enkäten för att bedöma arbetsprestation.',
+      body: `Undersök gruppens återkoppling om arbetsbelastning i butiken.
+
+Avidentifierade svar eller godkända teman med antal svarande: {{enkätunderlag}}
+Frågor, svarsskala, period och bemanning eller arbetsmängd som får användas som sammanhang: {{enkätuppgifter}}
+
+Sortera belagda synpunkter under arbetsflöde, arbetstoppar, stöd och sådant som behöver förtydligas. Redovisa blandade upplevelser och underlagets begränsningar.
+Jämför med arbetstids- eller kundflödesdata bara om perioderna går att matcha. Beskriv samband som frågor att undersöka, inte bevis på orsak. Föreslå processförbättringar för chefens granskning, inte individuell övervakning eller schemabeslut.`,
+    },
+    {
+      id: 'survey-onboarding',
+      title: 'Följ upp introduktionen av ny personal',
+      category: 'Medarbetarenkäter',
+      description: 'Skapa en anonym gruppuppföljning av introduktionsprocessen utan att samla in identifierande berättelser.',
+      tags: ['introduktion', 'onboarding', 'lärande'],
+      tip: 'Fråga om introduktionsprocessen på gruppnivå. Undvik små grupper och identifierbara datum eller roller.',
+      body: `Planera en kort, integritetssäker uppföljning av butikens introduktionsprocess.
+
+Vad introduktionen ska täcka och vilka material eller moment som ingår: {{introduktionsplan}}
+Gruppstorlek, lämplig insamlingsmetod och hur resultat ska redovisas: {{enkätuppgifter}}
+Organisationens godkända minsta gruppstorlek: {{minsta_gruppstorlek}}
+
+Föreslå högst fem neutrala frågor om tydlighet, praktisk nytta, stöd och vad som saknades. Fråga om processen, inte om att bedöma en viss handledare eller medarbetare.
+Lägg till frivilliga svarsalternativ och ett kort fritextfält som ber deltagaren att inte nämna namn eller händelser som identifierar någon. Beskriv hur små grupper och igenkännbara svar ska utelämnas.`,
+    },
+    {
+      id: 'survey-communication',
+      title: 'Förstå teamets informationsflöde',
+      category: 'Medarbetarenkäter',
+      description: 'Sortera återkoppling om möten, rutiner och skiftöverlämningar till praktiska förbättringsförslag.',
+      tags: ['kommunikation', 'överlämning', 'rutiner'],
+      tip: 'Klistra in aggregerade teman och processbeskrivningar, inte privata meddelanden eller chattloggar.',
+      body: `Sammanfatta teamets återkoppling om informationsflödet i butiken.
+
+Godkända teman eller avidentifierade svar med antal svarande: {{enkätunderlag}}
+Butikens mötes-, rutin- och överlämningsprocesser: {{kommunikationsrutiner}}
+Frågor, period och begränsningar i enkäten: {{enkätuppgifter}}
+
+Dela upp belagda synpunkter i vad som fungerar, var information tappas och vad som är oklart. Håll citat omskrivna och på gruppnivå.
+Föreslå högst tre små ändringar i rutiner eller kanalval med ansvarig roll och uppföljningsmått. Dra inte slutsatser om hur enskilda personer kommunicerar.`,
+    },
+    {
+      id: 'survey-action-review',
+      title: 'Följ upp en tidigare enkätåtgärd',
+      category: 'Medarbetarenkäter',
+      description: 'Jämför överenskomna åtgärder med tecken på förbättring utan att påstå att en åtgärd orsakade förändringen.',
+      tags: ['åtgärdsuppföljning', 'förbättring', 'lärande'],
+      tip: 'Använd samma aggregerade mått som före åtgärden och redovisa antal svar i båda mätningarna.',
+      body: `Följ upp en redan beslutad förbättring av butikens arbetssätt.
+
+Åtgärd, ansvarig roll, startdatum och vad som faktiskt genomförts: {{uppföljningsåtgärd}}
+Godkända aggregerade resultat före åtgärden: {{enkätunderlag}}
+Resultat efter åtgärden med antal svarande och samma frågeformuleringar där möjligt: {{uppföljningsresultat}}
+Övriga förändringar i butiken under perioden: {{butiksuppgifter}}
+
+Visa genomförandestatus och jämförbara mått före och efter med tydliga nämnare och urvalsstorlekar. Peka ut vad som ändrats, vad som är oförändrat och vad som inte kan jämföras.
+Beskriv inte en före- och efterförändring som bevis för orsak. Föreslå ett nästa steg eller fortsatt mätning på gruppnivå.`,
+    },
+    {
+      id: 'survey-facilitator',
+      title: 'Skriv stödanteckningar för enkätuppföljning',
+      category: 'Medarbetarenkäter',
+      description: 'Hjälp mötesledaren att lyssna neutralt, dokumentera processfrågor och hålla personuppgifter utanför.',
+      tags: ['mötesstöd', 'lyssnande', 'dokumentation'],
+      tip: 'Spara inte personidentifierande kommentarer i gemensamma mötesanteckningar.',
+      body: `Ta fram neutrala stödanteckningar för butikschefen inför en uppföljning av enkäten.
+
+Godkända gruppresultat och teman: {{enkätunderlag}}
+Syfte, deltagarkrets på lämplig gruppnivå och mötestid: {{mötesramar}}
+Organisationens process för konfidentiella eller allvarliga ärenden: {{konfidentiell_rutin}}
+
+Skriv en kort inledning, fem öppna frågor och en enkel mall för att anteckna processfråga, gruppens förslag och nästa steg.
+Påminn om frivillighet och att namn eller identifierande exempel inte ska föras in i gemensamma anteckningar. Föreslå hur mötesledaren kan parkera ett känsligt individuellt ärende och hänvisa personen till den angivna konfidentiella rutinen.`,
+    },
   ].map((template) => ({
     ...template,
     body: 'Använd endast underlaget som jag klistrar in här. Utgå inte från att du har åtkomst till mina filer, min e-post, Teams eller butikens system. Redovisa resultatet direkt i chatten.\n\n' +
