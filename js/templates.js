@@ -408,7 +408,8 @@ Skilj observationer från möjliga förklaringar. Uteslut uppgifter om enskilda.
     },
   ].map((template) => ({
     ...template,
-    body: template.body + '\n\n' + GUIDANCE[template.category] + '\n\nSvara på svenska.',
+    body: 'Använd endast underlaget som jag klistrar in här. Utgå inte från att du har åtkomst till mina filer, min e-post, Teams eller butikens system. Redovisa resultatet direkt i chatten.\n\n' +
+      template.body + '\n\n' + GUIDANCE[template.category] + '\n\nSvara på svenska.',
   }));
 
   if (typeof module === 'object' && module.exports) module.exports = DEFAULT_TEMPLATES;

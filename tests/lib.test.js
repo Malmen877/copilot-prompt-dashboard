@@ -3,12 +3,16 @@ const assert = require('node:assert/strict');
 const L = require('../js/lib.js');
 const templates = require('../js/templates.js');
 
-test('inbyggda mallar fungerar som vanliga instruktioner i Copilot Free', () => {
+test('inbyggda mallar använder inklistrat underlag i Microsoft Copilot Chat (Basic)', () => {
   assert.ok(templates.length > 0);
   assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, 'template actions need unique IDs');
   for (const template of templates) {
     const text = `${template.description} ${template.tip} ${template.body}`;
     assert.doesNotMatch(text, /(?:^|\s)\/(?:tests|fix|doc|explain)\b|#(?:selection|codebase)\b|@workspace\b|agent mode/i, template.id);
+    assert.deepEqual(L.extractCopilotTokens(template.body), [], template.id);
+    assert.match(template.body, /^Använd endast underlaget som jag klistrar in här\./, template.id);
+    assert.match(template.body, /Utgå inte från att du har åtkomst till mina filer, min e-post, Teams eller butikens system\./, template.id);
+    assert.match(template.body, /Redovisa resultatet direkt i chatten\./, template.id);
   }
 });
 

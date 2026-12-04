@@ -1,6 +1,6 @@
 # Butiksindex
 
-**Butiksindex** är en arbetsbok för butikschefer som använder **GitHub Copilot Free**. Här samlar du underlag, fyller i en mall och kopierar en färdig instruktion till Copilot Chat. Börja med **Följ upp gårdagens försäljning** för att jämföra dagskassan med målet.
+**Butiksindex** är ett promptbibliotek för butikschefer som använder **Microsoft Copilot Chat (Basic) med arbetskonto** — inte GitHub Copilot. Här samlar du underlag, fyller i en mall och kopierar en färdig instruktion till chatten. Börja med **Följ upp gårdagens försäljning** för att jämföra dagskassan med målet.
 
 Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte scheman och är inte anslutet till butikens kassa-, personal- eller kalkylsystem. Svaret visas i din separata chatt med Copilot. Den svartvita, redaktionella formen är inspirerad av Weekday; Butiksindex är en fristående tjänst utan officiell koppling till Weekday.
 
@@ -10,10 +10,16 @@ Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte schema
 
 1. Öppna en mall. Klistra in ett hanterbart utdrag med kolumnrubriker eller fyll i de korta fälten.
 2. Granska texten i **Förhandsvisning**. Tomma fält är markerade. Fält med samma namn delar värde inom fliken, så kontrollera period och underlag varje gång.
-3. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Klistra in instruktionen i Copilot Chat. Inga betalda modeller, uppladdningar eller integrationer krävs. Användningsgränser följer ditt Copilot-konto.
+3. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Öppna Microsoft Copilot Chat med arbetskontot, starta en ny chatt och klistra in texten i meddelandefältet. Skicka den där; biblioteket startar inte chatten och skickar inte innehållet åt dig.
 4. Kontrollera alltid svaret mot butikens underlag. Det är en chef, inte modellen, som godkänner ett schema.
 
 Sök i titlar, sökord, beskrivningar och instruktioner. Tryck `/` för att komma till sökrutan. Filtrera efter kategori eller välj **Favoriter**, **Senast använda** eller **Mina mallar**. På mobil öppnar du **Filtrera biblioteket**. Under **Din användning** visas statistik för den här webbläsaren.
+
+## Anpassat för Copilot Chat (Basic)
+
+Mallarna använder vanlig text och det underlag du själv klistrar in. De förutsätter inte ett betalt Microsoft 365 Copilot-tillägg, agenter, särskilda modeller, filuppladdning eller Copilot direkt i Excel, Word eller Outlook. De ber inte heller chatten att hämta uppgifter från Teams, SharePoint, e-post eller butikssystem. Resultatet efterfrågas som text eller tabeller direkt i chatten, inte som automatiska ändringar i dina filer.
+
+Tillgängliga funktioner och användningsgränser beror på kontot och organisationens inställningar. Biblioteket kontrollerar inte din licens. Klistra in ett hanterbart utdrag i stället för en hel arbetsbok, och kontrollera beräkningarna i originalunderlaget.
 
 ## Arbetsområden
 
@@ -41,6 +47,8 @@ Visa skillnaden mot mål, hur du räknat och vad vi behöver kontrollera i kassa
 ```
 
 Fältnamn börjar med en bokstav. Å, ä och ö fungerar, liksom siffror, bindestreck och understreck efter första bokstaven. Exempelvis visas `{{minsta_gruppstorlek}}` som **Minsta gruppstorlek**. Underlag som `{{försäljningsdata}}` får flera rader så att en tabell kan klistras in. Tomma fält behåller sina klamrar i den kopierade texten. Egna mallar och tidigare importerade texter översätts inte automatiskt.
+
+Äldre egna mallar med GitHub-specifika kommandon, exempelvis `@workspace` eller `/tests`, behålls men får en förklaring om att kommandona inte hör till Microsoft Copilot Chat. Ersätt dem med vanliga instruktioner innan användning.
 
 ## Import och export
 

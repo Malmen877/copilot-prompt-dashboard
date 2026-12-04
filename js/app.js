@@ -342,7 +342,8 @@
 
     const tokens = L.extractCopilotTokens(t.body);
     els.detailTokens.innerHTML = tokens.length
-      ? '<div class="tokens"><h3 class="panel-heading">Funktioner i Copilot Chat som används</h3><ul>' +
+      ? '<div class="tokens"><h3 class="panel-heading">GitHub-kommandon i en egen mall</h3>' +
+        '<p class="field-help muted">Dessa kommandon hör till GitHub Copilot, inte Microsoft Copilot Chat. Ersätt dem med vanliga instruktioner och klistra in det underlag som behövs.</p><ul>' +
         tokens.map((x) => '<li><code>' + esc(x.token) + '</code><span class="muted">' + esc(x.description) + '</span></li>').join('') +
         '</ul></div>'
       : '';
@@ -438,7 +439,7 @@
     if (missing) {
       showToast('Kopierade ”' + t.title + '”. Antal tomma fält: ' + missing + '.', { type: 'warning' });
     } else {
-      showToast('Kopierade ”' + t.title + '”. Klistra in instruktionen i Copilot Chat.', { type: 'success' });
+      showToast('Kopierade ”' + t.title + '”. Klistra in instruktionen i Microsoft Copilot Chat.', { type: 'success' });
     }
   }
 
