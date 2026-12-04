@@ -7,8 +7,27 @@
   const VIEW_LABELS = { all: 'All templates', favorites: 'Favorites', recent: 'Recently used', custom: 'My templates' };
   const esc = L.escapeHtml;
 
+  const FIELD_HINTS = {
+    sales_data: 'Paste a table with headers, dates and store or product totals. State currency and whether sales include tax, discounts and returns.',
+    comparison_data: 'Paste the comparison table with dates and the same definitions. State if no comparable data is available.',
+    store_context: 'Describe the store, period, currency and relevant trading events. Do not include customer or staff personal details.',
+    reporting_period: 'Include exact start and end dates, for example 2026-12-07 to 2026-12-13.',
+    data_definitions: 'Explain what each row and column means, which dates are expected and whether totals include returns and tax.',
+    opening_hours: 'Include dates, opening and closing times, time zone and any preparation time outside trading hours.',
+    staffing_requirements: 'List date/time intervals, required roles and minimum headcount for each. Include opening and closing duties.',
+    team_availability: 'Use coded IDs such as S01, qualified roles, available date/time intervals and contracted hours. Omit names and reasons for restrictions.',
+    scheduling_rules: 'Include mandatory break, rest, shift-length, contracted-hour, maximum-hour and overtime rules. Separate requirements from preferences.',
+    draft_schedule: 'Paste dates, coded staff IDs, roles, shift start/end and breaks, marking breaks as paid or unpaid.',
+    labor_budget: 'Give the approved hours, currency, role-level planning rates and overtime rules. Do not paste individual pay records.',
+    survey_data: 'Paste approved aggregate results or de-identified feedback with respondent counts. Remove names, identifying anecdotes and sensitive personal details.',
+    comparison_survey_data: 'Use approved aggregate results from the earlier round, including counts, wording and scales. Do not match individual respondents.',
+    survey_context: 'Include survey dates, exact questions and scales, eligible and responding counts, collection method and any comparability limits.',
+    minimum_group_size: 'Enter your organization-approved minimum number of respondents for reporting a group. A numeric threshold alone does not guarantee anonymity.',
+    coverage_gap: 'Give only the uncovered date, time interval and role. Do not include health information or personal reasons for absence.',
+  };
+
   const ICONS = {
-    terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
+    store: '<path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10h18M9 21v-7h6v7"/><path d="M9 3l-1 7M15 3l1 7"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     copy: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',
@@ -94,7 +113,7 @@
     usage: {},
     theme: null,
     sort: 'category',
-    // session only (variable values may contain private code, so they are never persisted)
+    // Variable values may contain private store data, so they are never persisted.
     values: {},
     query: '',
     category: 'all',
@@ -194,7 +213,7 @@
     const s = L.computeStats(allTemplates(), state.favorites, state.usage);
     const cards = [
       { label: 'Templates', icon: 'grid', color: '#2f81f7', value: s.total, sub: s.builtIn + ' built-in · ' + s.custom + ' custom' },
-      { label: 'Categories', icon: 'layers', color: '#a371f7', value: s.categories, sub: 'Coding workflows covered' },
+      { label: 'Categories', icon: 'layers', color: '#a371f7', value: s.categories, sub: 'Retail management tasks' },
       { label: 'Favorites', icon: 'star', color: '#c69026', value: s.favorites, sub: s.favorites ? 'Pinned for quick access' : 'Star a template to pin it' },
       {
         label: 'Prompts copied',
@@ -340,11 +359,14 @@
     const id = 'var-' + esc(name);
     const label = esc(L.humanize(name));
     const value = state.values[name] || '';
-    const labelHtml = '<label for="' + id + '">' + label + '<span class="var-name">{{' + esc(name) + '}}</span></label>';
+    const hint = FIELD_HINTS[name];
+    const describedBy = hint ? ' aria-describedby="' + id + '-help"' : '';
+    const labelHtml = '<label for="' + id + '">' + label + '</label>';
     const control = L.isMultiline(name)
-      ? '<textarea id="' + id + '" class="var-input" data-var="' + esc(name) + '" rows="4" spellcheck="false" placeholder="Paste ' + label.toLowerCase() + '…">' + esc(value) + '</textarea>'
-      : '<input id="' + id + '" class="var-input" data-var="' + esc(name) + '" type="text" value="' + esc(value) + '" placeholder="' + label + '" />';
-    return '<div class="field">' + labelHtml + control + '</div>';
+      ? '<textarea id="' + id + '" class="var-input" data-var="' + esc(name) + '"' + describedBy + ' rows="4" spellcheck="false" placeholder="Paste ' + label.toLowerCase() + '…">' + esc(value) + '</textarea>'
+      : '<input id="' + id + '" class="var-input" data-var="' + esc(name) + '"' + describedBy + ' type="text" value="' + esc(value) + '" placeholder="' + label + '" />';
+    const helpHtml = hint ? '<p id="' + id + '-help" class="field-help muted">' + esc(hint) + '</p>' : '';
+    return '<div class="field">' + labelHtml + control + helpHtml + '</div>';
   }
 
   function renderDetailStar(t) {
@@ -643,7 +665,7 @@
         nav.querySelector('[aria-current="true"]').focus();
       }
     }
-    $('quick-start').addEventListener('click', () => openDetail('docs-explain'));
+    $('quick-start').addEventListener('click', () => openDetail('sales-daily'));
     els.search.addEventListener('input', () => {
       state.query = els.search.value.trim();
       renderGrid();

@@ -4,10 +4,57 @@ const L = require('../js/lib.js');
 const templates = require('../js/templates.js');
 
 test('built-in templates work as plain Copilot Free chat prompts', () => {
-  assert.equal(templates.length, 31);
+  assert.ok(templates.length > 0);
+  assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, 'template actions need unique IDs');
   for (const template of templates) {
     const text = `${template.description} ${template.tip} ${template.body}`;
     assert.doesNotMatch(text, /(?:^|\s)\/(?:tests|fix|doc|explain)\b|#(?:selection|codebase)\b|@workspace\b|agent mode/i, template.id);
+  }
+});
+
+test('retail searches find sales, schedule and survey workflows without developer templates', () => {
+  for (const [query, category, id] of [
+    ['daily sales', 'Sales Analysis', 'sales-daily'],
+    ['weekly rota', 'Staff Scheduling', 'schedule-weekly'],
+    ['employee survey themes', 'Employee Surveys', 'survey-themes'],
+  ]) {
+    const results = L.filterTemplates(templates, { query, category });
+    assert.ok(results.some((t) => t.id === id), query);
+    assert.ok(results.every((t) => t.category === category));
+  }
+  assert.deepEqual(L.filterTemplates(templates, { query: 'unit tests' }), []);
+});
+
+test('retail tables and scheduling constraints use multiline fields, not single-line inputs', () => {
+  for (const name of [
+    'sales_data', 'comparison_data', 'team_availability', 'staffing_requirements',
+    'draft_schedule', 'scheduling_rules', 'opening_hours', 'labor_budget',
+    'survey_data', 'comparison_survey_data', 'forecast_assumptions', 'coverage_gap',
+  ]) {
+    assert.equal(L.isMultiline(name), true, name);
+  }
+  assert.equal(L.isMultiline('reporting_period'), false);
+  assert.equal(L.isMultiline('minimum_group_size'), false);
+});
+
+test('retail prompts fill every field while preserving pasted tables and shared guidance', () => {
+  for (const template of templates) {
+    const names = L.extractVariables(template.body);
+    assert.ok(names.length > 0, template.id);
+    const values = Object.fromEntries(names.map((name) => [name, name === 'minimum_group_size' ? '5' : 'Column A\tColumn B\nExample\t100']));
+    const filled = L.fillTemplate(template.body, values);
+    assert.deepEqual(L.unfilledVariables(template.body, values), [], template.id);
+    assert.doesNotMatch(filled, /\{\{|\}\}/, template.id);
+    assert.ok(filled.includes('Column A\tColumn B\nExample\t100'), template.id);
+    if (template.category === 'Employee Surveys') {
+      assert.ok(names.includes('minimum_group_size'), template.id);
+      assert.match(filled, /Minimum reportable group size: 5 respondents/, template.id);
+      assert.match(filled, /Suppress findings for groups below the minimum/, template.id);
+    }
+    if (template.category === 'Staff Scheduling') {
+      assert.match(filled, /draft for human review/, template.id);
+      assert.match(filled, /never silently break one/, template.id);
+    }
   }
 });
 

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Copilot Free Prompt Dashboard</title>
-    <meta name="description" content="Plain-language prompt templates designed for GitHub Copilot Free." />
+    <title>Retail Prompt Desk | Copilot Free</title>
+    <meta name="description" content="Copilot Free prompt templates for retail store managers: sales analysis, staff schedules and anonymous employee survey patterns." />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236e40c9'/%3E%3Cpath d='M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z' fill='white'/%3E%3C/svg%3E"
@@ -23,8 +23,8 @@
 
     <header class="topbar">
       <div class="brand">
-        <span class="brand-logo" data-icon="terminal"></span>
-        <span class="brand-title">Prompt Desk</span>
+        <span class="brand-logo" data-icon="store"></span>
+        <span class="brand-title">Retail Desk</span>
         <span class="edition">Copilot Free</span>
       </div>
 
@@ -67,17 +67,22 @@
       <main id="main" tabindex="-1">
         <section class="hero" aria-labelledby="page-title">
           <div class="intro">
-            <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Developer field guide</p>
-            <h1 id="page-title">Prompt library<span>.</span></h1>
-            <p>Pick a template, add your context, and copy a ready-to-use prompt into GitHub Copilot Free.</p>
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span>For retail store managers</p>
+            <h1 id="page-title">Your store.<br />A clearer plan<span>.</span></h1>
+            <p>Make sense of sales, plan staff schedules, and understand team feedback. Add your context, then copy a prompt into GitHub Copilot Free.</p>
           </div>
           <button type="button" id="quick-start" class="quick-start">
             <span class="eyebrow">Quick start <span aria-hidden="true">/ 01</span></span>
-            <strong>Explain this code</strong>
-            <span class="sample" aria-hidden="true">Explain <b>{{code}}</b> for a<br /><b>{{experience_level}}</b> developer.</span>
+            <strong>Daily sales check</strong>
+            <span class="sample" aria-hidden="true">Turn <b>{{sales_data}}</b> into<br />clear results and <b>next steps</b>.</span>
             <span class="quick-action">Use template <span aria-hidden="true">&rarr;</span></span>
           </button>
         </section>
+
+        <aside class="data-notice" aria-label="Before you use store data">
+          <span data-icon="info"></span>
+          <p><strong>Use approved, de-identified data.</strong> Remove customer details and identifying survey comments; use coded staff IDs for schedules. This dashboard builds prompts, not analyses. Check Copilot's calculations and approve schedules yourself.</p>
+        </aside>
 
         <div class="collection-head">
           <h2 id="collection-title">All templates</h2>
@@ -87,7 +92,7 @@
           <div class="search" role="search">
             <label for="search" class="visually-hidden">Search templates</label>
             <span class="search-icon" data-icon="search"></span>
-            <input id="search" type="search" placeholder="Search templates, tags, or keywords…" autocomplete="off" />
+            <input id="search" type="search" placeholder="Search sales, schedules, surveys…" autocomplete="off" />
             <kbd class="search-kbd" aria-hidden="true">/</kbd>
           </div>
           <label for="sort" class="sort-label">Sort by</label>
@@ -119,12 +124,13 @@
 
         <div class="dialog-body">
           <section class="vars-panel" aria-labelledby="vars-heading">
-            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Your context</h3>
+            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Your store context</h3>
+            <p id="data-help" class="field-help muted">Paste only data your organization allows in Copilot Free. Remove personal details first. Fields stay in this tab's memory until reload; copying sends text to your clipboard, not to Copilot.</p>
             <div class="progress-row">
               <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
               <span id="progress-text" class="muted"></span>
             </div>
-            <form id="var-form" autocomplete="off"></form>
+            <form id="var-form" autocomplete="off" aria-describedby="data-help"></form>
             <div class="tip" id="detail-tip" hidden></div>
             <div id="detail-tokens"></div>
           </section>
@@ -161,7 +167,7 @@
           <div class="field-row">
             <div class="field">
               <label for="f-title">Title <span class="req" aria-hidden="true">*</span></label>
-              <input id="f-title" name="title" required maxlength="120" placeholder="e.g. Generate API client" />
+              <input id="f-title" name="title" required maxlength="120" placeholder="e.g. Review weekend sales" />
             </div>
             <div class="field">
               <label for="f-category">Category</label>
@@ -176,11 +182,11 @@
           <div class="field-row">
             <div class="field">
               <label for="f-tags">Tags</label>
-              <input id="f-tags" name="tags" placeholder="Comma separated, e.g. api, typescript" />
+              <input id="f-tags" name="tags" placeholder="Comma separated, e.g. sales, weekend" />
             </div>
             <div class="field">
               <label for="f-tip">Usage tip</label>
-              <input id="f-tip" name="tip" maxlength="240" placeholder="e.g. Select the code first" />
+              <input id="f-tip" name="tip" maxlength="240" placeholder="e.g. Paste store totals with column headers" />
             </div>
           </div>
           <div class="field">
@@ -191,11 +197,12 @@
               rows="12"
               required
               aria-describedby="f-body-help"
-              placeholder="Write unit tests for the following code using {{test_framework}}…"
+              placeholder="Review this retail sales table for {{reporting_period}}: {{sales_data}}"
             ></textarea>
             <p id="f-body-help" class="field-help muted">
               Use <code>{{variable_name}}</code> for placeholders. Detected: <span id="detected-vars">none</span>
             </p>
+            <p class="field-help muted">Custom templates are saved in this browser and included in exports. Save reusable instructions, not actual sales figures, staff records or survey responses.</p>
           </div>
         </div>
         <footer class="dialog-foot">

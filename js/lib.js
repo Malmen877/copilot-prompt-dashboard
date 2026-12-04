@@ -33,21 +33,13 @@
   );
 
   const CATEGORY_COLORS = {
-    'Code Generation': '#2f81f7',
-    Refactoring: '#a371f7',
-    Testing: '#2da44e',
-    Debugging: '#e5534b',
-    Documentation: '#1b9e9e',
-    'Code Review': '#e16f24',
-    Security: '#db61a2',
-    Performance: '#c69026',
-    'Git & PRs': '#6e7bf2',
-    Learning: '#0fa3c4',
-    Architecture: '#768390',
+    'Sales Analysis': '#1b9e9e',
+    'Staff Scheduling': '#a371f7',
+    'Employee Surveys': '#c69026',
   };
   const PALETTE = ['#2f81f7', '#a371f7', '#2da44e', '#e5534b', '#1b9e9e', '#e16f24', '#db61a2', '#c69026', '#6e7bf2', '#0fa3c4'];
 
-  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes/i;
+  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes|data|definitions|availability|schedule|rules|hours|assumptions|budget|gap|actions|goals/i;
 
   function escapeHtml(value) {
     return String(value)

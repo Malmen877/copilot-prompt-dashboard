@@ -572,6 +572,20 @@ main:focus {
 .sample { font: 11px/1.7 var(--mono); overflow-wrap: anywhere; }
 .sample b { font-weight: 600; color: #594382; }
 .quick-action { font-size: 12px; font-weight: 650; }
+.data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}
+.data-notice > span { display: flex; margin-top: 2px; color: var(--accent); }
+.data-notice strong { color: var(--text); }
 .collection-head { display: flex; align-items: center; gap: 10px; margin: 24px 0 14px; }
 .collection-head h2 { font-size: 23px; letter-spacing: -.04em; }
 .toolbar {
@@ -936,6 +950,8 @@ dialog[open] {
   margin-bottom: 14px;
   font-size: 12px;
 }
+
+#data-help { margin-bottom: 14px; }
 
 .progress {
   flex: 1;
