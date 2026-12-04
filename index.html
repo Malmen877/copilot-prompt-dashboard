@@ -23,29 +23,20 @@
 
     <header class="topbar">
       <div class="brand">
-        <span class="brand-logo" data-icon="sparkle"></span>
-        <div>
-          <div class="brand-title">Copilot Free Prompt Dashboard</div>
-          <div class="brand-sub">Plain-language templates for GitHub Copilot Free</div>
-        </div>
-      </div>
-
-      <div class="search" role="search">
-        <label for="search" class="visually-hidden">Search templates</label>
-        <span class="search-icon" data-icon="search"></span>
-        <input id="search" type="search" placeholder="Search templates, tags or content…" autocomplete="off" />
-        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <span class="brand-logo" data-icon="terminal"></span>
+        <span class="brand-title">Prompt Desk</span>
+        <span class="edition">Copilot Free</span>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="btn" id="import-btn" title="Import templates from a JSON file">
+        <button type="button" class="btn" id="import-btn" aria-label="Import templates" title="Import templates from a JSON file">
           <span data-icon="import"></span><span class="btn-label">Import</span>
         </button>
-        <button type="button" class="btn" id="export-btn" title="Export your custom templates as JSON">
+        <button type="button" class="btn" id="export-btn" aria-label="Export templates" title="Export your custom templates as JSON">
           <span data-icon="export"></span><span class="btn-label">Export</span>
         </button>
         <button type="button" class="icon-btn bordered" id="theme-btn"></button>
-        <button type="button" class="btn btn-primary" id="new-btn">
+        <button type="button" class="btn btn-primary" id="new-btn" aria-label="New template" title="New template">
           <span data-icon="plus"></span><span class="btn-label">New template</span>
         </button>
         <input type="file" id="import-file" accept="application/json,.json" hidden />
@@ -54,6 +45,10 @@
 
     <div class="layout">
       <aside class="sidebar" aria-label="Filters">
+        <button class="filter-toggle btn" type="button" id="filter-toggle" aria-expanded="false" aria-controls="library-nav">
+          <span data-icon="layers"></span><span id="filter-label">Library filters</span><span class="disclosure-arrow" aria-hidden="true"></span>
+        </button>
+        <div id="library-nav">
         <nav aria-labelledby="views-heading">
           <h2 class="nav-heading" id="views-heading">Library</h2>
           <ul class="nav-list" id="view-nav"></ul>
@@ -62,21 +57,39 @@
           <h2 class="nav-heading" id="categories-heading">Categories</h2>
           <ul class="nav-list" id="category-nav"></ul>
         </nav>
-        <div class="help-card">
-          <h2>Template syntax</h2>
-          <p>Write <code>{{variable}}</code> placeholders. They become form fields when you open a template.</p>
-          <p>Built-in prompts use plain text and work without special chat commands. Optional Copilot Chat tokens in custom prompts are highlighted in the preview.</p>
+        <details class="activity">
+          <summary>Library activity</summary>
+          <div class="kpis" id="kpis"></div>
+        </details>
         </div>
       </aside>
 
       <main id="main" tabindex="-1">
-        <h1 class="visually-hidden">Prompt templates</h1>
-        <section class="kpis" id="kpis" aria-label="Summary"></section>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="intro">
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Developer field guide</p>
+            <h1 id="page-title">Prompt library<span>.</span></h1>
+            <p>Pick a template, add your context, and copy a ready-to-use prompt into GitHub Copilot Free.</p>
+          </div>
+          <button type="button" id="quick-start" class="quick-start">
+            <span class="eyebrow">Quick start <span aria-hidden="true">/ 01</span></span>
+            <strong>Explain this code</strong>
+            <span class="sample" aria-hidden="true">Explain <b>{{code}}</b> for a<br /><b>{{experience_level}}</b> developer.</span>
+            <span class="quick-action">Use template <span aria-hidden="true">&rarr;</span></span>
+          </button>
+        </section>
 
-        <div class="toolbar">
+        <div class="collection-head">
+          <h2 id="collection-title">All templates</h2>
           <p class="result-count" id="result-count" aria-live="polite"></p>
-          <div class="chips" id="active-filters"></div>
-          <div class="spacer"></div>
+        </div>
+        <div class="toolbar">
+          <div class="search" role="search">
+            <label for="search" class="visually-hidden">Search templates</label>
+            <span class="search-icon" data-icon="search"></span>
+            <input id="search" type="search" placeholder="Search templates, tags, or keywords…" autocomplete="off" />
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
           <label for="sort" class="sort-label">Sort by</label>
           <select id="sort">
             <option value="category">Category</option>
@@ -85,6 +98,7 @@
             <option value="recent">Recently used</option>
           </select>
         </div>
+        <div class="chips" id="active-filters"></div>
 
         <section class="grid" id="grid" aria-label="Templates"></section>
       </main>
@@ -105,7 +119,7 @@
 
         <div class="dialog-body">
           <section class="vars-panel" aria-labelledby="vars-heading">
-            <h3 id="vars-heading" class="panel-heading">Fill in the variables</h3>
+            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Your context</h3>
             <div class="progress-row">
               <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
               <span id="progress-text" class="muted"></span>
@@ -117,7 +131,7 @@
 
           <section class="preview-panel" aria-labelledby="preview-heading">
             <div class="preview-head">
-              <h3 id="preview-heading" class="panel-heading">Preview</h3>
+              <h3 id="preview-heading" class="panel-heading"><span class="step">02</span> Prompt preview</h3>
               <span id="char-count" class="muted"></span>
             </div>
             <div class="preview" id="preview" tabindex="0" role="document" aria-label="Prompt preview"></div>

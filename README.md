@@ -1,6 +1,6 @@
 # Copilot Free Prompt Dashboard
 
-A fast, dependency-free dashboard of reusable **prompt templates for GitHub Copilot**. Pick a template, fill in its variables, check the live preview, and copy a ready-to-paste prompt into Copilot Chat.
+**Prompt Desk** is a dependency-free library of reusable templates for GitHub Copilot Free. Try **Explain this code** from the quick-start card, or search for a template by task. Add your context, check the live preview, and copy the prompt into Copilot Chat.
 
 ![Dashboard screenshot](docs/screenshot.png)
 
@@ -12,8 +12,8 @@ A fast, dependency-free dashboard of reusable **prompt templates for GitHub Copi
 - **Live preview** highlights filled values, missing placeholders and optional Copilot Chat tokens used in custom templates.
 - **One-click copy** from a card or the detail view (`Ctrl`/`⌘` + `Enter`). It warns you if any placeholders are still empty.
 - **Search** across titles, descriptions, tags and prompt text. Press `/` to focus the search box.
-- **Library views:** All, Favorites, Recently used and My templates, plus a category filter and sorting (category, name, most used, recently used).
-- **KPI summary:** template count, categories, favorites, total copies and your most-used template.
+- **Library views:** All, Favorites, Recently used and My templates, plus a category filter and sorting. On narrow screens, open **Library filters** to change views or categories.
+- **Library activity:** expand this section in the filters to see template and category counts, favorites, total copies and your most-used template.
 - **Custom templates:** create, edit, duplicate (including built-ins) and delete, with undo.
 - **Import / export** your custom templates as JSON.
 - **Light and dark themes** that follow your OS setting by default. Responsive down to phone sizes, keyboard accessible, and respects reduced motion.

@@ -8,6 +8,7 @@
   const esc = L.escapeHtml;
 
   const ICONS = {
+    terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     copy: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',
@@ -223,6 +224,9 @@
   }
 
   function renderToolbar(count) {
+    $('collection-title').textContent = state.query ? 'Search results' : VIEW_LABELS[state.view];
+    $('filter-label').textContent = state.category !== 'all' ? 'Filters: ' + state.category
+      : state.view !== 'all' ? 'Filters: ' + VIEW_LABELS[state.view] : 'Library filters';
     els.resultCount.textContent = count + (count === 1 ? ' template' : ' templates');
     const chips = [];
     if (state.query) chips.push({ key: 'query', label: 'Search: “' + state.query + '”' });
@@ -251,13 +255,14 @@
       '<button type="button" class="icon-btn star" data-action="favorite" aria-pressed="' + fav + '" ' +
       'aria-label="' + (fav ? 'Remove from favorites: ' : 'Add to favorites: ') + esc(t.title) + '" ' +
       'title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + icon('star', 18) + '</button></div>' +
-      '<h2 class="card-title"><button type="button" class="card-open" data-action="open">' + esc(t.title) + '</button></h2>' +
+      '<h3 class="card-title">' + esc(t.title) + '</h3>' +
       '<p class="card-desc">' + esc(t.description || t.body.split('\n')[0]) + '</p>' +
       tags +
       '<div class="card-foot">' +
-      '<span class="meta" title="Variables to fill in">' + icon('braces', 14) + vars.length + (vars.length === 1 ? ' variable' : ' variables') + '</span>' +
-      '<span class="meta" title="Times copied">' + icon('copy', 14) + 'Copied ' + copies + '×</span>' +
-      '<button type="button" class="btn btn-sm" data-action="copy" aria-label="Copy prompt: ' + esc(t.title) + '">' + icon('copy', 14) + 'Copy</button>' +
+      '<span class="meta">' + icon('braces', 14) + (vars.length ? vars.length + (vars.length === 1 ? ' field' : ' fields') : 'Ready to copy') + '</span>' +
+      (copies ? '<span class="meta" title="Times copied">Copied ' + copies + '×</span>' : '') +
+      '<button type="button" class="card-open" data-action="open" aria-label="Use template: ' + esc(t.title) + '">Use template <span aria-hidden="true">&rarr;</span></button>' +
+      '<button type="button" class="icon-btn card-copy" data-action="copy" title="Quick copy" aria-label="Copy prompt: ' + esc(t.title) + '">' + icon('copy', 16) + '</button>' +
       '</div></article>'
     );
   }
@@ -625,6 +630,20 @@
 
   // ------------------------------------------------------------------ Events
   function bindEvents() {
+    const filterToggle = $('filter-toggle');
+    filterToggle.addEventListener('click', () => {
+      filterToggle.setAttribute('aria-expanded', String(filterToggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    function finishFilterSelection(nav) {
+      render();
+      if (filterToggle.getClientRects().length) {
+        filterToggle.setAttribute('aria-expanded', 'false');
+        filterToggle.focus();
+      } else {
+        nav.querySelector('[aria-current="true"]').focus();
+      }
+    }
+    $('quick-start').addEventListener('click', () => openDetail('docs-explain'));
     els.search.addEventListener('input', () => {
       state.query = els.search.value.trim();
       renderGrid();
@@ -642,7 +661,7 @@
       const btn = e.target.closest('[data-view]');
       if (!btn) return;
       state.view = btn.dataset.view;
-      render();
+      finishFilterSelection(els.viewNav);
     });
 
     els.categoryNav.addEventListener('click', (e) => {
@@ -650,7 +669,7 @@
       if (!btn) return;
       const cat = btn.dataset.category;
       state.category = cat === state.category && cat !== 'all' ? 'all' : cat;
-      render();
+      finishFilterSelection(els.categoryNav);
     });
 
     els.activeFilters.addEventListener('click', (e) => {
