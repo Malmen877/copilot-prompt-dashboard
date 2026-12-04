@@ -9,18 +9,18 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VAR_RE = /\{\{\s*([A-Za-z][\w-]*)\s*\}\}/g;
+  const VAR_RE = /\{\{\s*([\p{L}][\p{L}\p{M}\p{N}_-]*)\s*\}\}/gu;
 
   const COPILOT_TOKENS = {
-    '/explain': 'Slash command: explains how the selected code works.',
-    '/fix': 'Slash command: proposes a fix for problems in the selected code.',
-    '/tests': 'Slash command: generates unit tests for the selected code.',
-    '/doc': 'Slash command: adds documentation comments to the selected code.',
-    '@workspace': 'Chat participant: answers using context from your whole workspace.',
-    '@terminal': 'Chat participant: answers questions about the integrated terminal.',
-    '@github': 'Chat participant: uses GitHub skills such as issues, pull requests and repositories.',
-    '#selection': 'Chat variable: attaches the current editor selection as context.',
-    '#codebase': 'Chat variable: searches your codebase for relevant context.',
+    '/explain': 'Kommando som förklarar hur den markerade koden fungerar.',
+    '/fix': 'Kommando som föreslår en rättelse i den markerade koden.',
+    '/tests': 'Kommando som skapar enhetstester för den markerade koden.',
+    '/doc': 'Kommando som dokumenterar den markerade koden.',
+    '@workspace': 'Chattdeltagare som använder sammanhang från arbetsytan.',
+    '@terminal': 'Chattdeltagare som svarar på frågor om terminalen.',
+    '@github': 'Chattdeltagare för frågor om bland annat ärenden och kodförråd på GitHub.',
+    '#selection': 'Variabel som bifogar den markerade texten.',
+    '#codebase': 'Variabel som söker efter relevant sammanhang i kodbasen.',
   };
 
   const TOKEN_RE = new RegExp(
@@ -33,13 +33,13 @@
   );
 
   const CATEGORY_COLORS = {
-    'Sales Analysis': '#1b9e9e',
-    'Staff Scheduling': '#a371f7',
-    'Employee Surveys': '#c69026',
+    'Försäljning': 'var(--text)',
+    'Bemanning': 'var(--muted)',
+    'Medarbetarenkäter': 'var(--accent)',
   };
-  const PALETTE = ['#2f81f7', '#a371f7', '#2da44e', '#e5534b', '#1b9e9e', '#e16f24', '#db61a2', '#c69026', '#6e7bf2', '#0fa3c4'];
+  const PALETTE = ['var(--text)', 'var(--muted)', 'var(--accent)'];
 
-  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes|data|definitions|availability|schedule|rules|hours|assumptions|budget|gap|actions|goals/i;
+  const MULTILINE_HINT = /code|snippet|error|log|diff|context|details|requirements|stack|schema|output|flow|conflict|task|constraints|changes|criteria|notes|data|definitions|availability|schedule|rules|hours|assumptions|budget|gap|actions|goals|uppgifter|förklaringar|öppettider|krav|tillgänglighet|regler|antaganden|underlag|lucka|förslag|åtgärder|förutsättningar|enkätmål/i;
 
   function escapeHtml(value) {
     return String(value)
@@ -160,9 +160,9 @@
       return terms.every((term) => haystack.includes(term));
     });
 
-    const byName = (a, b) => a.title.localeCompare(b.title);
+    const byName = (a, b) => a.title.localeCompare(b.title, 'sv');
     const sorters = {
-      category: (a, b) => a.category.localeCompare(b.category) || byName(a, b),
+      category: (a, b) => a.category.localeCompare(b.category, 'sv') || byName(a, b),
       name: byName,
       popular: (a, b) => usageOf(o.usage, b.id).count - usageOf(o.usage, a.id).count || byName(a, b),
       recent: (a, b) => usageOf(o.usage, b.id).lastUsed - usageOf(o.usage, a.id).lastUsed || byName(a, b),
@@ -204,7 +204,7 @@
    */
   function normalizeImport(data, existingIds) {
     const list = Array.isArray(data) ? data : data && Array.isArray(data.templates) ? data.templates : null;
-    if (!list) throw new Error('Expected an array of templates or an object with a "templates" array.');
+    if (!list) throw new Error('Filen ska innehålla en lista med mallar eller ett objekt med listan ”templates”.');
 
     const taken = new Set(existingIds || []);
     const templates = [];
@@ -222,7 +222,7 @@
       templates.push({
         id,
         title,
-        category: optionalString(raw.category, 40) || 'Custom',
+        category: optionalString(raw.category, 40) || 'Egen',
         description: optionalString(raw.description, 240),
         tags: parseTags(raw.tags),
         tip: optionalString(raw.tip, 240),

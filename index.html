@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Retail Prompt Desk | Copilot Free</title>
-    <meta name="description" content="Copilot Free prompt templates for retail store managers: sales analysis, staff schedules and anonymous employee survey patterns." />
+    <title>Butiksindex | Mallar för Copilot Free</title>
+    <meta name="description" content="Svenska mallar för butikschefer i GitHub Copilot Free. Följ upp försäljningen, lägg schemat och hitta mönster i medarbetarenkäten." />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236e40c9'/%3E%3Cpath d='M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z' fill='white'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23111' d='M0 0h24v24H0z'/%3E%3Cpath fill='white' d='M5 5h3v14H5zM10 5h2v14h-2zM15 5h4v14h-4z'/%3E%3C/svg%3E"
     />
     <script>
       // Apply the saved theme before first paint to avoid a flash of the wrong theme.
@@ -19,46 +19,46 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to templates</a>
+    <a class="skip-link" href="#main">Hoppa till mallarna</a>
 
     <header class="topbar">
       <div class="brand">
-        <span class="brand-logo" data-icon="store"></span>
-        <span class="brand-title">Retail Desk</span>
+        <span class="brand-logo" aria-hidden="true"></span>
+        <span class="brand-title">Butiksindex</span>
         <span class="edition">Copilot Free</span>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="btn" id="import-btn" aria-label="Import templates" title="Import templates from a JSON file">
-          <span data-icon="import"></span><span class="btn-label">Import</span>
+        <button type="button" class="btn" id="import-btn" aria-label="Importera mallar" title="Importera mallar från en JSON-fil">
+          <span data-icon="import"></span><span class="btn-label">Importera</span>
         </button>
-        <button type="button" class="btn" id="export-btn" aria-label="Export templates" title="Export your custom templates as JSON">
-          <span data-icon="export"></span><span class="btn-label">Export</span>
+        <button type="button" class="btn" id="export-btn" aria-label="Exportera mallar" title="Exportera egna mallar som JSON">
+          <span data-icon="export"></span><span class="btn-label">Exportera</span>
         </button>
         <button type="button" class="icon-btn bordered" id="theme-btn"></button>
-        <button type="button" class="btn btn-primary" id="new-btn" aria-label="New template" title="New template">
-          <span data-icon="plus"></span><span class="btn-label">New template</span>
+        <button type="button" class="btn btn-primary" id="new-btn" aria-label="Ny mall" title="Ny mall">
+          <span data-icon="plus"></span><span class="btn-label">Ny mall</span>
         </button>
         <input type="file" id="import-file" accept="application/json,.json" hidden />
       </div>
     </header>
 
     <div class="layout">
-      <aside class="sidebar" aria-label="Filters">
+      <aside class="sidebar" aria-label="Filter">
         <button class="filter-toggle btn" type="button" id="filter-toggle" aria-expanded="false" aria-controls="library-nav">
-          <span data-icon="layers"></span><span id="filter-label">Library filters</span><span class="disclosure-arrow" aria-hidden="true"></span>
+          <span data-icon="layers"></span><span id="filter-label">Filtrera biblioteket</span><span class="disclosure-arrow" aria-hidden="true"></span>
         </button>
         <div id="library-nav">
         <nav aria-labelledby="views-heading">
-          <h2 class="nav-heading" id="views-heading">Library</h2>
+          <h2 class="nav-heading" id="views-heading">Bibliotek</h2>
           <ul class="nav-list" id="view-nav"></ul>
         </nav>
         <nav aria-labelledby="categories-heading">
-          <h2 class="nav-heading" id="categories-heading">Categories</h2>
+          <h2 class="nav-heading" id="categories-heading">Kategorier</h2>
           <ul class="nav-list" id="category-nav"></ul>
         </nav>
         <details class="activity">
-          <summary>Library activity</summary>
+          <summary>Din användning</summary>
           <div class="kpis" id="kpis"></div>
         </details>
         </div>
@@ -67,45 +67,46 @@
       <main id="main" tabindex="-1">
         <section class="hero" aria-labelledby="page-title">
           <div class="intro">
-            <p class="eyebrow"><span class="signal" aria-hidden="true"></span>For retail store managers</p>
-            <h1 id="page-title">Your store.<br />A clearer plan<span>.</span></h1>
-            <p>Make sense of sales, plan staff schedules, and understand team feedback. Add your context, then copy a prompt into GitHub Copilot Free.</p>
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Utgåva 01 / Butiksdrift</p>
+            <h1 id="page-title">Butikens<br />arbetsbok.</h1>
+            <p>Följ upp försäljningen, lägg nästa veckas schema och förstå vad teamet lyfter. Fyll i en mall och ta med instruktionen till GitHub Copilot Free.</p>
           </div>
           <button type="button" id="quick-start" class="quick-start">
-            <span class="eyebrow">Quick start <span aria-hidden="true">/ 01</span></span>
-            <strong>Daily sales check</strong>
-            <span class="sample" aria-hidden="true">Turn <b>{{sales_data}}</b> into<br />clear results and <b>next steps</b>.</span>
-            <span class="quick-action">Use template <span aria-hidden="true">&rarr;</span></span>
+            <span class="eyebrow">Börja här <span aria-hidden="true">F / 01</span></span>
+            <strong>Följ upp gårdagens försäljning</strong>
+            <span class="sample">Från dagskassa till tre prioriteringar för nästa pass.</span>
+            <span class="quick-action">Öppna mallen <span aria-hidden="true">&rarr;</span></span>
           </button>
         </section>
 
-        <aside class="data-notice" aria-label="Before you use store data">
+        <aside class="data-notice" aria-label="Innan du använder butiksuppgifter">
           <span data-icon="info"></span>
-          <p><strong>Use approved, de-identified data.</strong> Remove customer details and identifying survey comments; use coded staff IDs for schedules. This dashboard builds prompts, not analyses. Check Copilot's calculations and approve schedules yourself.</p>
+          <p><strong>Använd godkända, avidentifierade uppgifter.</strong> Ta bort kunduppgifter och igenkännbara enkätsvar. Använd personalkoder i scheman. Verktyget skapar instruktioner, inte analyser. Kontrollera Copilots beräkningar och godkänn schemat själv.</p>
         </aside>
 
         <div class="collection-head">
-          <h2 id="collection-title">All templates</h2>
+          <h2 id="collection-title">Alla mallar</h2>
           <p class="result-count" id="result-count" aria-live="polite"></p>
         </div>
         <div class="toolbar">
           <div class="search" role="search">
-            <label for="search" class="visually-hidden">Search templates</label>
+            <label for="search" class="visually-hidden">Sök bland mallarna</label>
             <span class="search-icon" data-icon="search"></span>
-            <input id="search" type="search" placeholder="Search sales, schedules, surveys…" autocomplete="off" />
+            <input id="search" type="search" placeholder="Sök på försäljning, schema, enkät …" autocomplete="off" />
             <kbd class="search-kbd" aria-hidden="true">/</kbd>
           </div>
-          <label for="sort" class="sort-label">Sort by</label>
+          <label for="sort" class="sort-label">Sortera efter</label>
           <select id="sort">
-            <option value="category">Category</option>
-            <option value="name">Name (A–Z)</option>
-            <option value="popular">Most used</option>
-            <option value="recent">Recently used</option>
+            <option value="category">Kategori</option>
+            <option value="name">Namn (A–Ö)</option>
+            <option value="popular">Mest använda</option>
+            <option value="recent">Senast använda</option>
           </select>
         </div>
         <div class="chips" id="active-filters"></div>
 
-        <section class="grid" id="grid" aria-label="Templates"></section>
+        <section class="grid" id="grid" aria-label="Mallar"></section>
+        <footer class="colophon">Butiksindex / Fristående verktyg med form inspirerad av Weekday. Inte en officiell Weekday-tjänst.</footer>
       </main>
     </div>
 
@@ -119,13 +120,13 @@
             <p id="detail-desc" class="muted"></p>
           </div>
           <button type="button" class="icon-btn star" id="detail-star" aria-pressed="false"></button>
-          <button type="button" class="icon-btn" id="detail-close" aria-label="Close" title="Close (Esc)"></button>
+          <button type="button" class="icon-btn" id="detail-close" aria-label="Stäng" title="Stäng (Esc)"></button>
         </header>
 
         <div class="dialog-body">
           <section class="vars-panel" aria-labelledby="vars-heading">
-            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Your store context</h3>
-            <p id="data-help" class="field-help muted">Paste only data your organization allows in Copilot Free. Remove personal details first. Fields stay in this tab's memory until reload; copying sends text to your clipboard, not to Copilot.</p>
+            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Butikens underlag</h3>
+            <p id="data-help" class="field-help muted">Använd bara uppgifter som din organisation tillåter i Copilot Free. Ta bort personuppgifter först. Fälten töms när du laddar om fliken. När du kopierar hamnar texten i urklipp, inte i Copilot.</p>
             <div class="progress-row">
               <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
               <span id="progress-text" class="muted"></span>
@@ -137,18 +138,18 @@
 
           <section class="preview-panel" aria-labelledby="preview-heading">
             <div class="preview-head">
-              <h3 id="preview-heading" class="panel-heading"><span class="step">02</span> Prompt preview</h3>
+              <h3 id="preview-heading" class="panel-heading"><span class="step">02</span> Förhandsvisning</h3>
               <span id="char-count" class="muted"></span>
             </div>
-            <div class="preview" id="preview" tabindex="0" role="document" aria-label="Prompt preview"></div>
+            <div class="preview" id="preview" tabindex="0" role="document" aria-label="Förhandsvisning av instruktionen"></div>
           </section>
         </div>
 
         <footer class="dialog-foot">
-          <button type="button" class="btn btn-danger" id="detail-delete"><span data-icon="trash"></span>Delete</button>
-          <button type="button" class="btn" id="detail-edit"><span data-icon="edit"></span>Edit</button>
-          <button type="button" class="btn" id="detail-duplicate"><span data-icon="duplicate"></span>Duplicate</button>
-          <button type="button" class="btn" id="detail-reset"><span data-icon="reset"></span>Clear fields</button>
+          <button type="button" class="btn btn-danger" id="detail-delete"><span data-icon="trash"></span>Ta bort</button>
+          <button type="button" class="btn" id="detail-edit"><span data-icon="edit"></span>Redigera</button>
+          <button type="button" class="btn" id="detail-duplicate"><span data-icon="duplicate"></span>Duplicera</button>
+          <button type="button" class="btn" id="detail-reset"><span data-icon="reset"></span>Rensa fält</button>
           <span class="spacer"></span>
           <span class="kbd-hint muted"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
           <button type="button" class="btn btn-primary" id="detail-copy"></button>
@@ -160,55 +161,55 @@
     <dialog id="editor" aria-labelledby="editor-title">
       <form class="dialog-inner" id="editor-form">
         <header class="dialog-head">
-          <div class="dialog-head-text"><h2 id="editor-title">New template</h2></div>
-          <button type="button" class="icon-btn" id="editor-close" aria-label="Close" title="Close (Esc)"></button>
+          <div class="dialog-head-text"><h2 id="editor-title">Ny mall</h2></div>
+          <button type="button" class="icon-btn" id="editor-close" aria-label="Stäng" title="Stäng (Esc)"></button>
         </header>
         <div class="dialog-body editor-body">
           <div class="field-row">
             <div class="field">
-              <label for="f-title">Title <span class="req" aria-hidden="true">*</span></label>
-              <input id="f-title" name="title" required maxlength="120" placeholder="e.g. Review weekend sales" />
+              <label for="f-title">Titel <span class="req" aria-hidden="true">*</span></label>
+              <input id="f-title" name="title" required maxlength="120" placeholder="Till exempel: Följ upp helgförsäljningen" />
             </div>
             <div class="field">
-              <label for="f-category">Category</label>
-              <input id="f-category" name="category" list="category-options" maxlength="40" placeholder="Custom" />
+              <label for="f-category">Kategori</label>
+              <input id="f-category" name="category" list="category-options" maxlength="40" placeholder="Egen" />
               <datalist id="category-options"></datalist>
             </div>
           </div>
           <div class="field">
-            <label for="f-description">Description</label>
-            <input id="f-description" name="description" maxlength="240" placeholder="One sentence about when to use it" />
+            <label for="f-description">Beskrivning</label>
+            <input id="f-description" name="description" maxlength="240" placeholder="När passar det att använda mallen?" />
           </div>
           <div class="field-row">
             <div class="field">
-              <label for="f-tags">Tags</label>
-              <input id="f-tags" name="tags" placeholder="Comma separated, e.g. sales, weekend" />
+              <label for="f-tags">Sökord</label>
+              <input id="f-tags" name="tags" placeholder="Skilj med kommatecken: försäljning, helg" />
             </div>
             <div class="field">
-              <label for="f-tip">Usage tip</label>
-              <input id="f-tip" name="tip" maxlength="240" placeholder="e.g. Paste store totals with column headers" />
+              <label for="f-tip">Tips</label>
+              <input id="f-tip" name="tip" maxlength="240" placeholder="Till exempel: Ta med kolumnrubrikerna" />
             </div>
           </div>
           <div class="field">
-            <label for="f-body">Prompt <span class="req" aria-hidden="true">*</span></label>
+            <label for="f-body">Instruktion <span class="req" aria-hidden="true">*</span></label>
             <textarea
               id="f-body"
               name="body"
               rows="12"
               required
               aria-describedby="f-body-help"
-              placeholder="Review this retail sales table for {{reporting_period}}: {{sales_data}}"
+              placeholder="Granska butikens försäljning för {{rapportperiod}}: {{försäljningsdata}}"
             ></textarea>
             <p id="f-body-help" class="field-help muted">
-              Use <code>{{variable_name}}</code> for placeholders. Detected: <span id="detected-vars">none</span>
+              Skriv <code>{{fältnamn}}</code> för ett ifyllbart fält. Hittade fält: <span id="detected-vars">inga</span>
             </p>
-            <p class="field-help muted">Custom templates are saved in this browser and included in exports. Save reusable instructions, not actual sales figures, staff records or survey responses.</p>
+            <p class="field-help muted">Egna mallar sparas i webbläsaren och följer med vid export. Spara instruktioner, inte försäljningssiffror, personaluppgifter eller enkätsvar.</p>
           </div>
         </div>
         <footer class="dialog-foot">
           <span class="spacer"></span>
-          <button type="button" class="btn" id="editor-cancel">Cancel</button>
-          <button type="submit" class="btn btn-primary"><span data-icon="check"></span>Save template</button>
+          <button type="button" class="btn" id="editor-cancel">Avbryt</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="check"></span>Spara mall</button>
         </footer>
       </form>
     </dialog>

@@ -4,26 +4,26 @@
   const L = window.PromptLib;
   const STORAGE_KEY = 'copilot-prompt-dashboard:v1';
   const BUILT_IN = window.DEFAULT_TEMPLATES.map((t) => Object.assign({}, t, { builtIn: true }));
-  const VIEW_LABELS = { all: 'All templates', favorites: 'Favorites', recent: 'Recently used', custom: 'My templates' };
+  const VIEW_LABELS = { all: 'Alla mallar', favorites: 'Favoriter', recent: 'Senast använda', custom: 'Mina mallar' };
   const esc = L.escapeHtml;
 
   const FIELD_HINTS = {
-    sales_data: 'Paste a table with headers, dates and store or product totals. State currency and whether sales include tax, discounts and returns.',
-    comparison_data: 'Paste the comparison table with dates and the same definitions. State if no comparable data is available.',
-    store_context: 'Describe the store, period, currency and relevant trading events. Do not include customer or staff personal details.',
-    reporting_period: 'Include exact start and end dates, for example 2026-12-07 to 2026-12-13.',
-    data_definitions: 'Explain what each row and column means, which dates are expected and whether totals include returns and tax.',
-    opening_hours: 'Include dates, opening and closing times, time zone and any preparation time outside trading hours.',
-    staffing_requirements: 'List date/time intervals, required roles and minimum headcount for each. Include opening and closing duties.',
-    team_availability: 'Use coded IDs such as S01, qualified roles, available date/time intervals and contracted hours. Omit names and reasons for restrictions.',
-    scheduling_rules: 'Include mandatory break, rest, shift-length, contracted-hour, maximum-hour and overtime rules. Separate requirements from preferences.',
-    draft_schedule: 'Paste dates, coded staff IDs, roles, shift start/end and breaks, marking breaks as paid or unpaid.',
-    labor_budget: 'Give the approved hours, currency, role-level planning rates and overtime rules. Do not paste individual pay records.',
-    survey_data: 'Paste approved aggregate results or de-identified feedback with respondent counts. Remove names, identifying anecdotes and sensitive personal details.',
-    comparison_survey_data: 'Use approved aggregate results from the earlier round, including counts, wording and scales. Do not match individual respondents.',
-    survey_context: 'Include survey dates, exact questions and scales, eligible and responding counts, collection method and any comparability limits.',
-    minimum_group_size: 'Enter your organization-approved minimum number of respondents for reporting a group. A numeric threshold alone does not guarantee anonymity.',
-    coverage_gap: 'Give only the uncovered date, time interval and role. Do not include health information or personal reasons for absence.',
+    försäljningsdata: 'Klistra in rubriker, datum och belopp per butik eller vara. Ange valuta och hur moms, rabatter och returer räknas.',
+    jämförelsedata: 'Ta med datum och samma definitioner för båda perioderna. Skriv om ett jämförbart underlag saknas.',
+    butiksuppgifter: 'Ange period, valuta och händelser som påverkat handeln. Utelämna uppgifter om enskilda kunder och medarbetare.',
+    rapportperiod: 'Ange första och sista datum, till exempel 2026-12-07 till 2026-12-13.',
+    kolumnförklaringar: 'Vad betyder varje rad och kolumn? Ange förväntade datum och om returer och moms ingår.',
+    öppettider: 'Ta med datum, tidszon och arbetsmoment före öppning och efter stängning.',
+    bemanningskrav: 'Ange tidsintervall, roller och minsta antal personer per roll. Ta med öppning och stängning.',
+    tillgänglighet: 'Använd koder som P01. Ange tider, behörigheter och avtalade timmar, men inga namn eller personliga skäl.',
+    schemaregler: 'Skilj bindande krav på rast, vila, passlängd, arbetstid och övertid från önskemål.',
+    schemautkast: 'Ange datum, personalkod, roll, start, slut och raster. Markera vilka raster som är betalda.',
+    personalbudget: 'Ange godkända timmar, valuta och schablonkostnad per roll. Ta inte med individuella löner.',
+    enkätunderlag: 'Använd godkända sammanställningar eller avidentifierad återkoppling med antal svarande. Ta bort igenkännbara detaljer.',
+    tidigare_enkätunderlag: 'Ange antal svarande, frågeformulering och skala i förra omgången. Koppla inte ihop enskilda svar.',
+    enkätuppgifter: 'Ange datum, frågor, skalor, antal tillfrågade och svarande samt hur enkäten genomfördes.',
+    minsta_gruppstorlek: 'Ange organisationens godkända gräns för redovisning. En antalsgräns garanterar inte anonymitet.',
+    bemanningslucka: 'Ange bara datum, tid och roll. Utelämna hälsouppgifter och personliga skäl till frånvaro.',
   };
 
   const ICONS = {
@@ -132,7 +132,7 @@
       if (saved.theme === 'light' || saved.theme === 'dark') state.theme = saved.theme;
       if (['category', 'name', 'popular', 'recent'].includes(saved.sort)) state.sort = saved.sort;
     } catch (err) {
-      console.warn('Could not read saved dashboard data; starting fresh.', err);
+      console.warn('Det gick inte att läsa sparade uppgifter. Biblioteket öppnas utan dem.', err);
     }
   }
 
@@ -143,7 +143,7 @@
         JSON.stringify({ custom: state.custom, favorites: state.favorites, usage: state.usage, theme: state.theme, sort: state.sort })
       );
     } catch (err) {
-      showToast('Could not save to local storage. Changes will be lost when you close the page.', { type: 'error' });
+      showToast('Det gick inte att spara i webbläsaren. Ändringarna försvinner när du stänger sidan.', { type: 'error' });
     }
   }
 
@@ -163,7 +163,7 @@
   function categories() {
     const counts = new Map();
     for (const t of allTemplates()) counts.set(t.category, (counts.get(t.category) || 0) + 1);
-    return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
+    return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, 'sv'));
   }
 
   // ------------------------------------------------------------------ Rendering
@@ -195,7 +195,7 @@
       .join('');
 
     els.categoryNav.innerHTML =
-      navButton('data-category="all"', state.category === 'all', '<span class="dot" style="--c: var(--muted)"></span>', 'All categories', all.length) +
+      navButton('data-category="all"', state.category === 'all', '<span class="dot" style="--c: var(--muted)"></span>', 'Alla kategorier', all.length) +
       categories()
         .map((c) =>
           navButton(
@@ -212,29 +212,27 @@
   function renderKpis() {
     const s = L.computeStats(allTemplates(), state.favorites, state.usage);
     const cards = [
-      { label: 'Templates', icon: 'grid', color: '#2f81f7', value: s.total, sub: s.builtIn + ' built-in · ' + s.custom + ' custom' },
-      { label: 'Categories', icon: 'layers', color: '#a371f7', value: s.categories, sub: 'Retail management tasks' },
-      { label: 'Favorites', icon: 'star', color: '#c69026', value: s.favorites, sub: s.favorites ? 'Pinned for quick access' : 'Star a template to pin it' },
+      { label: 'Mallar', icon: 'grid', value: s.total, sub: 'Inbyggda: ' + s.builtIn + ' · Egna: ' + s.custom },
+      { label: 'Kategorier', icon: 'layers', value: s.categories, sub: 'Arbetsområden i butiken' },
+      { label: 'Favoriter', icon: 'star', value: s.favorites, sub: s.favorites ? 'Sparade för snabb åtkomst' : 'Stjärnmarkera en mall för att spara den' },
       {
-        label: 'Prompts copied',
+        label: 'Kopierade instruktioner',
         icon: 'trend',
-        color: '#2da44e',
         value: s.copies,
-        sub: s.copies ? 'Across ' + s.usedTemplates + (s.usedTemplates === 1 ? ' template' : ' templates') : 'Copy a prompt to start tracking',
+        sub: s.copies ? 'Från ' + s.usedTemplates + (s.usedTemplates === 1 ? ' mall' : ' mallar') : 'Kopiera en instruktion för att börja',
       },
       {
-        label: 'Most used',
+        label: 'Mest använd',
         icon: 'trophy',
-        color: '#e16f24',
         value: s.top ? s.top.title : '—',
-        sub: s.top ? 'Copied ' + s.top.count + '×' : 'No usage yet',
+        sub: s.top ? 'Antal kopieringar: ' + s.top.count : 'Ännu inte använd',
         small: true,
       },
     ];
     els.kpis.innerHTML = cards
       .map(
         (c) =>
-          '<div class="kpi" style="--c: ' + c.color + '">' +
+          '<div class="kpi">' +
           '<div class="kpi-label"><span class="kpi-icon">' + icon(c.icon, 15) + '</span>' + c.label + '</div>' +
           '<div class="kpi-value' + (c.small ? ' small' : '') + '" title="' + esc(c.value) + '">' + esc(c.value) + '</div>' +
           '<div class="kpi-sub">' + esc(c.sub) + '</div></div>'
@@ -243,19 +241,19 @@
   }
 
   function renderToolbar(count) {
-    $('collection-title').textContent = state.query ? 'Search results' : VIEW_LABELS[state.view];
-    $('filter-label').textContent = state.category !== 'all' ? 'Filters: ' + state.category
-      : state.view !== 'all' ? 'Filters: ' + VIEW_LABELS[state.view] : 'Library filters';
-    els.resultCount.textContent = count + (count === 1 ? ' template' : ' templates');
+    $('collection-title').textContent = state.query ? 'Sökresultat' : VIEW_LABELS[state.view];
+    $('filter-label').textContent = state.category !== 'all' ? 'Filter: ' + state.category
+      : state.view !== 'all' ? 'Filter: ' + VIEW_LABELS[state.view] : 'Filtrera biblioteket';
+    els.resultCount.textContent = count + (count === 1 ? ' mall' : ' mallar');
     const chips = [];
-    if (state.query) chips.push({ key: 'query', label: 'Search: “' + state.query + '”' });
+    if (state.query) chips.push({ key: 'query', label: 'Sökning: ”' + state.query + '”' });
     if (state.view !== 'all') chips.push({ key: 'view', label: VIEW_LABELS[state.view] });
     if (state.category !== 'all') chips.push({ key: 'category', label: state.category });
     els.activeFilters.innerHTML = chips
       .map(
         (c) =>
           '<span class="chip">' + esc(c.label) +
-          '<button type="button" data-clear="' + c.key + '" aria-label="Remove filter: ' + esc(c.label) + '">' + icon('x', 12) + '</button></span>'
+          '<button type="button" data-clear="' + c.key + '" aria-label="Ta bort filter: ' + esc(c.label) + '">' + icon('x', 12) + '</button></span>'
       )
       .join('');
     els.sort.value = state.view === 'recent' ? 'recent' : state.sort;
@@ -270,18 +268,18 @@
     return (
       '<article class="card" data-id="' + esc(t.id) + '" style="--c: ' + L.categoryColor(t.category) + '">' +
       '<div class="card-head"><span class="badge">' + esc(t.category) + '</span>' +
-      (t.builtIn ? '' : '<span class="pill">Custom</span>') +
+      (t.builtIn ? '' : '<span class="pill">Egen</span>') +
       '<button type="button" class="icon-btn star" data-action="favorite" aria-pressed="' + fav + '" ' +
-      'aria-label="' + (fav ? 'Remove from favorites: ' : 'Add to favorites: ') + esc(t.title) + '" ' +
-      'title="' + (fav ? 'Remove from favorites' : 'Add to favorites') + '">' + icon('star', 18) + '</button></div>' +
+      'aria-label="' + (fav ? 'Ta bort från favoriter: ' : 'Lägg till i favoriter: ') + esc(t.title) + '" ' +
+      'title="' + (fav ? 'Ta bort från favoriter' : 'Lägg till i favoriter') + '">' + icon('star', 18) + '</button></div>' +
       '<h3 class="card-title">' + esc(t.title) + '</h3>' +
       '<p class="card-desc">' + esc(t.description || t.body.split('\n')[0]) + '</p>' +
       tags +
       '<div class="card-foot">' +
-      '<span class="meta">' + icon('braces', 14) + (vars.length ? vars.length + (vars.length === 1 ? ' field' : ' fields') : 'Ready to copy') + '</span>' +
-      (copies ? '<span class="meta" title="Times copied">Copied ' + copies + '×</span>' : '') +
-      '<button type="button" class="card-open" data-action="open" aria-label="Use template: ' + esc(t.title) + '">Use template <span aria-hidden="true">&rarr;</span></button>' +
-      '<button type="button" class="icon-btn card-copy" data-action="copy" title="Quick copy" aria-label="Copy prompt: ' + esc(t.title) + '">' + icon('copy', 16) + '</button>' +
+      '<span class="meta">' + icon('braces', 14) + (vars.length ? vars.length + ' fält' : 'Klar att kopiera') + '</span>' +
+      (copies ? '<span class="meta" title="Antal kopieringar">Kopierad ' + copies + '×</span>' : '') +
+      '<button type="button" class="card-open" data-action="open" aria-label="Öppna mall: ' + esc(t.title) + '">Öppna mall <span aria-hidden="true">&rarr;</span></button>' +
+      '<button type="button" class="icon-btn card-copy" data-action="copy" title="Snabbkopiera" aria-label="Kopiera instruktion: ' + esc(t.title) + '">' + icon('copy', 16) + '</button>' +
       '</div></article>'
     );
   }
@@ -289,15 +287,15 @@
   function emptyHtml() {
     const hint =
       state.view === 'favorites' && !state.query
-        ? 'Star a template to pin it here.'
+        ? 'Stjärnmarkera en mall så hittar du den här.'
         : state.view === 'recent' && !state.query
-          ? 'Templates you copy will show up here.'
+          ? 'Här visas de mallar som du har kopierat.'
           : state.view === 'custom' && !state.query
-            ? 'Create a template or duplicate a built-in one to customize it.'
-            : 'Try a different search term or category.';
+            ? 'Skapa en egen mall eller duplicera en av de inbyggda mallarna.'
+            : 'Prova ett annat sökord eller välj en annan kategori.';
     return (
-      '<div class="empty">' + icon('search', 28) + '<h2>No templates found</h2><p>' + esc(hint) + '</p>' +
-      '<p><button type="button" class="link-btn" data-action="clear-filters">Clear all filters</button></p></div>'
+      '<div class="empty">' + icon('search', 28) + '<h2>Inga mallar hittades</h2><p>' + esc(hint) + '</p>' +
+      '<p><button type="button" class="link-btn" data-action="clear-filters">Rensa alla filter</button></p></div>'
     );
   }
 
@@ -337,14 +335,14 @@
     const vars = L.extractVariables(t.body);
     els.varForm.innerHTML = vars.length
       ? vars.map((name) => variableField(name)).join('')
-      : '<p class="muted">This template has no variables. It is ready to copy.</p>';
+      : '<p class="muted">Mallen har inga fält att fylla i. Du kan kopiera instruktionen direkt.</p>';
 
     els.detailTip.hidden = !t.tip;
     els.detailTip.innerHTML = t.tip ? icon('bulb') + '<span>' + esc(t.tip) + '</span>' : '';
 
     const tokens = L.extractCopilotTokens(t.body);
     els.detailTokens.innerHTML = tokens.length
-      ? '<div class="tokens"><h3 class="panel-heading">Copilot Chat features used</h3><ul>' +
+      ? '<div class="tokens"><h3 class="panel-heading">Funktioner i Copilot Chat som används</h3><ul>' +
         tokens.map((x) => '<li><code>' + esc(x.token) + '</code><span class="muted">' + esc(x.description) + '</span></li>').join('') +
         '</ul></div>'
       : '';
@@ -363,7 +361,7 @@
     const describedBy = hint ? ' aria-describedby="' + id + '-help"' : '';
     const labelHtml = '<label for="' + id + '">' + label + '</label>';
     const control = L.isMultiline(name)
-      ? '<textarea id="' + id + '" class="var-input" data-var="' + esc(name) + '"' + describedBy + ' rows="4" spellcheck="false" placeholder="Paste ' + label.toLowerCase() + '…">' + esc(value) + '</textarea>'
+      ? '<textarea id="' + id + '" class="var-input" data-var="' + esc(name) + '"' + describedBy + ' rows="4" spellcheck="false" placeholder="Klistra in ' + label.toLowerCase() + ' …">' + esc(value) + '</textarea>'
       : '<input id="' + id + '" class="var-input" data-var="' + esc(name) + '"' + describedBy + ' type="text" value="' + esc(value) + '" placeholder="' + label + '" />';
     const helpHtml = hint ? '<p id="' + id + '-help" class="field-help muted">' + esc(hint) + '</p>' : '';
     return '<div class="field">' + labelHtml + control + helpHtml + '</div>';
@@ -372,8 +370,8 @@
   function renderDetailStar(t) {
     const fav = isFavorite(t.id);
     els.detailStar.setAttribute('aria-pressed', String(fav));
-    els.detailStar.setAttribute('aria-label', fav ? 'Remove from favorites' : 'Add to favorites');
-    els.detailStar.title = fav ? 'Remove from favorites' : 'Add to favorites';
+    els.detailStar.title = fav ? 'Ta bort från favoriter' : 'Lägg till i favoriter';
+    els.detailStar.setAttribute('aria-label', els.detailStar.title);
     els.detailStar.innerHTML = icon('star', 20);
   }
 
@@ -382,15 +380,15 @@
     const filled = vars.length - L.unfilledVariables(t.body, state.values).length;
     els.preview.innerHTML = L.renderPreviewHtml(t.body, state.values);
     els.progressBar.style.setProperty('--p', (vars.length ? (filled / vars.length) * 100 : 100) + '%');
-    els.progressText.textContent = vars.length ? filled + ' of ' + vars.length + ' filled' : 'Nothing to fill';
-    els.charCount.textContent = L.fillTemplate(t.body, state.values).length.toLocaleString() + ' characters';
+    els.progressText.textContent = vars.length ? 'Ifyllda fält: ' + filled + ' av ' + vars.length : 'Inga fält att fylla i';
+    els.charCount.textContent = L.fillTemplate(t.body, state.values).length.toLocaleString('sv-SE') + ' tecken';
   }
 
   let copyResetTimer = null;
   function setCopyButton(copied) {
     clearTimeout(copyResetTimer);
     els.detailCopy.classList.toggle('btn-copied', copied);
-    els.detailCopy.innerHTML = copied ? icon('check') + 'Copied!' : icon('copy') + 'Copy prompt';
+    els.detailCopy.innerHTML = copied ? icon('check') + 'Kopierat!' : icon('copy') + 'Kopiera instruktion';
     if (copied) copyResetTimer = setTimeout(() => setCopyButton(false), 1800);
   }
 
@@ -427,7 +425,7 @@
     if (!t) return;
     const ok = await copyToClipboard(L.fillTemplate(t.body, state.values));
     if (!ok) {
-      showToast('Clipboard access was blocked. Select the preview text and copy it manually.', { type: 'error' });
+      showToast('Åtkomst till urklipp blockerades. Markera texten i förhandsvisningen och kopiera den själv.', { type: 'error' });
       return;
     }
     const prev = state.usage[id] || { count: 0 };
@@ -438,9 +436,9 @@
 
     const missing = L.unfilledVariables(t.body, state.values).length;
     if (missing) {
-      showToast('Copied “' + t.title + '” with ' + missing + (missing === 1 ? ' unfilled placeholder' : ' unfilled placeholders'), { type: 'warning' });
+      showToast('Kopierade ”' + t.title + '”. Antal tomma fält: ' + missing + '.', { type: 'warning' });
     } else {
-      showToast('Copied “' + t.title + '”. Paste it into Copilot Chat.', { type: 'success' });
+      showToast('Kopierade ”' + t.title + '”. Klistra in instruktionen i Copilot Chat.', { type: 'success' });
     }
   }
 
@@ -464,18 +462,18 @@
     save();
     if (els.detail.open) els.detail.close();
     render();
-    showToast('Deleted “' + removed.title + '”', {
+    showToast('Tog bort ”' + removed.title + '”', {
       type: 'info',
       duration: 7000,
       action: {
-        label: 'Undo',
+        label: 'Ångra',
         onClick: () => {
           state.custom.splice(Math.min(index, state.custom.length), 0, removed);
           if (wasFavorite) state.favorites.push(id);
           if (usage) state.usage[id] = usage;
           save();
           render();
-          showToast('Restored “' + removed.title + '”', { type: 'success' });
+          showToast('Återställde ”' + removed.title + '”', { type: 'success' });
         },
       },
     });
@@ -494,8 +492,8 @@
     const source = opts.id ? findTemplate(opts.id) : opts.from ? findTemplate(opts.from) : null;
     const f = els.editorForm.elements;
     state.editingId = opts.id || null;
-    els.editorTitle.textContent = opts.id ? 'Edit template' : opts.from ? 'Duplicate template' : 'New template';
-    f.title.value = source ? (opts.from ? source.title + ' (copy)' : source.title) : '';
+    els.editorTitle.textContent = opts.id ? 'Redigera mall' : opts.from ? 'Duplicera mall' : 'Ny mall';
+    f.title.value = source ? (opts.from ? source.title + ' (kopia)' : source.title) : '';
     f.category.value = source ? source.category : '';
     f.description.value = source ? source.description || '' : '';
     f.tags.value = source ? (source.tags || []).join(', ') : '';
@@ -513,20 +511,20 @@
 
   function updateDetectedVars() {
     const vars = L.extractVariables(els.editorForm.elements.body.value);
-    els.detectedVars.innerHTML = vars.length ? vars.map((v) => '<code>' + esc(v) + '</code>').join(' ') : 'none';
+    els.detectedVars.innerHTML = vars.length ? vars.map((v) => '<code>' + esc(v) + '</code>').join(' ') : 'inga';
   }
 
   function saveEditor(event) {
     event.preventDefault();
     const f = els.editorForm.elements;
     if (!f.body.value.trim()) {
-      f.body.setCustomValidity('Write the prompt text for this template.');
+      f.body.setCustomValidity('Skriv en instruktion för mallen.');
       f.body.reportValidity();
       return;
     }
     const data = {
       title: f.title.value.trim(),
-      category: f.category.value.trim() || 'Custom',
+      category: f.category.value.trim() || 'Egen',
       description: f.description.value.trim(),
       tags: L.parseTags(f.tags.value),
       tip: f.tip.value.trim(),
@@ -548,7 +546,7 @@
     save();
     els.editor.close();
     render();
-    showToast(index >= 0 ? 'Saved changes to “' + data.title + '”' : 'Created “' + data.title + '”', { type: 'success' });
+    showToast((index >= 0 ? 'Sparade ändringarna i ”' : 'Skapade ”') + data.title + '”', { type: 'success' });
     openDetail(id);
   }
 
@@ -558,38 +556,38 @@
     reader.onload = () => {
       try {
         const result = L.normalizeImport(JSON.parse(String(reader.result)), allTemplates().map((t) => t.id));
-        if (!result.templates.length) throw new Error('No valid templates found. Each template needs a "title" and a "body".');
+        if (!result.templates.length) throw new Error('Inga giltiga mallar hittades. Varje mall behöver fälten ”title” och ”body”.');
         state.custom = state.custom.concat(result.templates);
         save();
         render();
         const n = result.templates.length;
         showToast(
-          'Imported ' + n + (n === 1 ? ' template' : ' templates') + (result.skipped ? ' (' + result.skipped + ' invalid skipped)' : ''),
+          'Importerade ' + n + (n === 1 ? ' mall' : ' mallar') + (result.skipped ? '. Ogiltiga poster som hoppades över: ' + result.skipped : ''),
           { type: 'success' }
         );
       } catch (err) {
-        showToast('Import failed: ' + (err instanceof SyntaxError ? 'the file is not valid JSON.' : err.message), { type: 'error' });
+        showToast('Importen misslyckades: ' + (err instanceof SyntaxError ? 'filen innehåller inte giltig JSON.' : err.message), { type: 'error' });
       }
     };
-    reader.onerror = () => showToast('Could not read that file.', { type: 'error' });
+    reader.onerror = () => showToast('Det gick inte att läsa filen.', { type: 'error' });
     reader.readAsText(file);
   }
 
   function exportTemplates() {
     if (!state.custom.length) {
-      showToast('Nothing to export yet. Create or duplicate a template first.', { type: 'info' });
+      showToast('Det finns inga egna mallar att exportera. Skapa eller duplicera en mall först.', { type: 'info' });
       return;
     }
     const payload = { version: 1, exportedAt: new Date().toISOString(), templates: state.custom };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'copilot-prompt-templates.json';
+    a.download = 'butiksindex-mallar.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Exported ' + state.custom.length + (state.custom.length === 1 ? ' template' : ' templates'), { type: 'success' });
+    showToast('Exporterade ' + state.custom.length + (state.custom.length === 1 ? ' mall' : ' mallar'), { type: 'success' });
   }
 
   // ------------------------------------------------------------------ Theme
@@ -604,8 +602,8 @@
     else delete document.documentElement.dataset.theme;
     const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
     els.themeBtn.innerHTML = icon(next === 'light' ? 'sun' : 'moon');
-    els.themeBtn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
-    els.themeBtn.title = 'Switch to ' + next + ' theme';
+    els.themeBtn.title = next === 'light' ? 'Byt till ljust tema' : 'Byt till mörkt tema';
+    els.themeBtn.setAttribute('aria-label', els.themeBtn.title);
   }
 
   // ------------------------------------------------------------------ Toasts

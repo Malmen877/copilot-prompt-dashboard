@@ -1,130 +1,96 @@
-# Retail Prompt Desk
+# Butiksindex
 
-**Retail Prompt Desk** is a dependency-free prompt library for retail store managers using **GitHub Copilot Free**. Review sales numbers, draft staff schedules and explore anonymous employee survey patterns. Start with **Daily sales check**, add approved store data, check the live preview and copy the prompt into Copilot Chat.
+**Butiksindex** är en arbetsbok för butikschefer som använder **GitHub Copilot Free**. Här samlar du underlag, fyller i en mall och kopierar en färdig instruktion till Copilot Chat. Börja med **Följ upp gårdagens försäljning** för att jämföra dagskassan med målet.
 
-This is a **prompt builder**, not an analytics engine or a scheduling system. It does not connect to a point-of-sale system, HR platform, spreadsheet account or Copilot API. Copilot's response appears in your separate chat, not in this dashboard.
+Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte scheman och är inte anslutet till butikens kassa-, personal- eller kalkylsystem. Svaret visas i din separata chatt med Copilot. Den svartvita, redaktionella formen är inspirerad av Weekday; Butiksindex är en fristående tjänst utan officiell koppling till Weekday.
 
-![Dashboard screenshot](docs/screenshot.png)
+![Butiksindex med sökning, kategorier och mallkort](docs/screenshot.png)
 
-## Features
+## Använd biblioteket
 
-- **24 built-in retail templates** across three categories: Sales Analysis, Staff Scheduling and Employee Surveys.
-- **Designed for Copilot Free/basic:** built-in templates are plain-language prompts for regular chat. They do not require a premium model, agent mode, slash commands or workspace-specific context features. Copilot Free has limited monthly usage; exact limits and feature availability depend on your account and Copilot client.
-- **Spreadsheet-friendly fields:** paste text tables or CSV with column headers into multiline fields. Retail-specific guidance explains which inputs to supply. Fields with the same name share values during the current tab session; check them before switching periods or datasets.
-- **Live preview** highlights filled values, missing placeholders and optional Copilot Chat tokens used in custom templates.
-- **One-click copy** from a card or the detail view (`Ctrl`/`⌘` + `Enter`). It warns you if any placeholders are still empty.
-- **Search** across titles, descriptions, tags and prompt text. Press `/` to focus the search box.
-- **Library views:** All, Favorites, Recently used and My templates, plus a category filter and sorting. On narrow screens, open **Library filters** to change views or categories.
-- **Library activity:** expand this section in the filters to see template and category counts, favorites, total copies and your most-used template.
-- **Custom templates:** create, edit, duplicate (including built-ins) and delete, with undo.
-- **Import / export** your custom templates as JSON.
-- **Light and dark themes** that follow your OS setting by default. Responsive down to phone sizes, keyboard accessible, and respects reduced motion.
+1. Öppna en mall. Klistra in ett hanterbart utdrag med kolumnrubriker eller fyll i de korta fälten.
+2. Granska texten i **Förhandsvisning**. Tomma fält är markerade. Fält med samma namn delar värde inom fliken, så kontrollera period och underlag varje gång.
+3. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Klistra in instruktionen i Copilot Chat. Inga betalda modeller, uppladdningar eller integrationer krävs. Användningsgränser följer ditt Copilot-konto.
+4. Kontrollera alltid svaret mot butikens underlag. Det är en chef, inte modellen, som godkänner ett schema.
 
-## Retail library
+Sök i titlar, sökord, beskrivningar och instruktioner. Tryck `/` för att komma till sökrutan. Filtrera efter kategori eller välj **Favoriter**, **Senast använda** eller **Mina mallar**. På mobil öppnar du **Filtrera biblioteket**. Under **Din användning** visas statistik för den här webbläsaren.
 
-| Category | Templates |
+## Arbetsområden
+
+Biblioteket innehåller 24 svenska mallar, åtta per arbetsområde. Varje kopierad instruktion ber Copilot att svara på svenska.
+
+| Område | Exempel på frågor |
 | --- | --- |
-| Sales Analysis | Daily sales check; weekly sales review; sales-dip diagnosis; product/category sales; busy trading hours; promotion review; next-week forecast; spreadsheet quality check |
-| Staff Scheduling | Weekly rota; demand-based coverage; break planning; schedule review; shift swaps; labor budget; shift distribution; last-minute coverage gaps |
-| Employee Surveys | Feedback themes; aggregate scores; survey-round comparison; 30-day action plan; listening session; team follow-up; pulse-survey design; leadership briefing |
+| Försäljning | Hur gick gårdagen mot mål? Vilka varugrupper bidrog mest? När är det rusning? Vad visar kampanjen? |
+| Bemanning | Vilka roller saknar täckning? När kan personalen ta rast? Ryms ett föreslaget passbyte inom arbetstidsreglerna? |
+| Medarbetarenkäter | Vilka teman återkommer? Går två mätningar att jämföra? Vad kan teamet följa upp inom 30 dagar? |
 
-Sales prompts request explicit definitions, formulas and missing-data checks rather than invented figures. Scheduling prompts require availability, role coverage and supplied working-time rules, and flag infeasible plans for human review. Survey prompts require an organization-approved minimum reporting group size, suppress small groups, and prohibit identifying respondents or using survey opinions for individual employment decisions. These are instructions to the chat model, not automated validation or privacy guarantees.
+Ange period, valuta, definitioner och jämförelsetal för försäljning. För scheman behövs personalkoder, roller, tillgänglighet, minsta bemanning och butikens bindande regler för arbetstid och vila. För enkäter behövs bland annat frågor, skalor, antal tillfrågade och svarande samt organisationens minsta redovisningsgrupp. Utelämna resultat från för små grupper; en antalsgräns garanterar inte anonymitet.
 
-## Quick start
+## Kör lokalt
 
-No build step and no dependencies. Either:
+Öppna `index.html` i en modern webbläsare. Ingen installation eller byggprocess behövs. Du kan också köra `python3 -m http.server 8000` från projektmappen och öppna <http://localhost:8000>. Webbplatsen kan publiceras på en statisk webbserver, exempelvis GitHub Pages.
 
-- open `index.html` directly in a modern browser, or
-- serve the folder with any static server, e.g. `python3 -m http.server 8000`, then visit <http://localhost:8000>.
+## Egna mallar
 
-You can host it anywhere static files are served, such as GitHub Pages.
-
-## Using a template with Copilot
-
-1. Click a card to open it, fill in the variables, and click **Copy prompt**.
-2. Paste the prompt into Copilot Chat. No file upload, paid integration or connection to your store systems is required.
-3. Check the response against your source data. Review every schedule and its applicable rules before using it.
-
-For **sales**, paste a manageable table with dates, currency, net sales and any available targets, transactions or units. Supply comparable periods and definitions; missing figures should remain missing.
-
-For **schedules**, use coded staff IDs, date/time availability, qualified roles, contracted hours, required coverage and your mandatory break/rest/overtime rules. Do not paste personal reasons for absence or individual pay records.
-
-For **surveys**, use approved, de-identified feedback or aggregate results, include respondent counts and exact question wording/scales, and specify your organization's minimum reportable group size. Do not paste names, identifying anecdotes or sensitive personal information. A small store may not have enough respondents for safe reporting; a numeric threshold alone does not guarantee anonymity.
-
-Built-in prompts are intentionally plain text and do not depend on paid-only capabilities or IDE-specific context features. Optional slash commands, `#` variables and `@` participants in custom templates are client-specific; if a token is not recognized, replace it with a plain-language instruction and paste the needed context.
-
-## Template syntax
+Välj **Ny mall** för att börja från början, eller **Duplicera** i en befintlig mall. Fält skrivs inom dubbla klamrar:
 
 ```text
-Review this retail sales table for {{reporting_period}}:
-
-{{sales_data}}
-
-Explain the target gap and suggest three actions for the store manager.
-Show calculations and flag missing data rather than inventing figures.
+Granska försäljningen för {{rapportperiod}}: {{försäljningsdata}}
+Visa skillnaden mot mål, hur du räknat och vad vi behöver kontrollera i kassan.
 ```
 
-- Variables use `{{name}}`. Names start with a letter and may contain letters, digits, `_` and `-`.
-- Field labels come from the name (`sales_data` → "Sales data"). Names containing words such as `data`, `availability`, `schedule`, `rules`, `hours`, `context` or `constraints` get a multiline text area. Existing custom-template field conventions remain supported.
-- Empty variables are left as `{{name}}` in the copied text.
+Fältnamn börjar med en bokstav. Å, ä och ö fungerar, liksom siffror, bindestreck och understreck efter första bokstaven. Exempelvis visas `{{minsta_gruppstorlek}}` som **Minsta gruppstorlek**. Underlag som `{{försäljningsdata}}` får flera rader så att en tabell kan klistras in. Tomma fält behåller sina klamrar i den kopierade texten. Egna mallar och tidigare importerade texter översätts inte automatiskt.
 
-## Import / export format
+## Import och export
 
-**Export** downloads `copilot-prompt-templates.json` with your custom templates. **Import** accepts either that file or a plain array:
+**Exportera** laddar ned dina egna mallar som `butiksindex-mallar.json`. **Importera** accepterar tidigare exportfiler, en lista med mallar eller en fil enligt exemplet. JSON-nycklarna är oförändrade för att bevara kompatibiliteten.
 
 ```json
 {
   "version": 1,
   "templates": [
     {
-      "title": "Review weekend sales",
-      "category": "Sales Analysis",
-      "description": "Prepare a short weekend trading review.",
-      "tags": ["sales", "weekend"],
-      "tip": "Use approved store totals and comparable trading days.",
-      "body": "Review this retail sales table for {{reporting_period}}:\n\n{{sales_data}}\n\nShow your calculations, flag missing data and suggest three actions."
+      "title": "Helgens försäljning",
+      "category": "Försäljning",
+      "description": "Följ upp fredag till söndag.",
+      "tags": ["helg", "försäljning"],
+      "tip": "Använd jämförbara handelsdagar.",
+      "body": "Sammanfatta helgens utfall: {{försäljningsdata}}. Ange vad som saknas."
     }
   ]
 }
 ```
 
-`title` and `body` are required. Entries without them are skipped, and ids that are missing or already in use get a new id, so imports never overwrite existing templates.
+`title` och `body` är obligatoriska. Ogiltiga poster hoppas över. En mall som saknar id eller vars id redan används får ett nytt id; befintliga mallar skrivs inte över.
 
-## Adding built-in templates
+## Uppgifter och integritet
 
-Edit `js/templates.js` and add an object with a unique `id`, `title`, `category`, `description`, `tags`, optional `tip`, and `body`. Category guidance from `GUIDANCE` is appended to every built-in body, so it is also included in previews and quick copies. Add guidance there when introducing a new built-in category. Custom templates do not receive this guidance automatically; duplicate a built-in to retain its instructions.
+Verktyget skickar inte fältinnehåll till någon server. Fältvärden finns bara i flikens minne och töms när sidan laddas om. **Rensa fält** tömmer den öppna mallens fält, även där samma fält används i andra mallar. När du kopierar hamnar texten i urklipp. När du sedan klistrar in den i en extern chatt gäller organisationens regler och tjänstens villkor.
 
-New categories show up automatically. To give one a fixed color, add it to `CATEGORY_COLORS` in `js/lib.js`. Add input guidance to `FIELD_HINTS` in `js/app.js` where needed.
+Egna mallar, favoriter, användningshistorik, tema och sortering sparas i `localStorage` under nyckeln `copilot-prompt-dashboard:v1`. **Text i en egen mall sparas och exporteras.** Spara därför instruktioner och fältnamn, aldrig verkliga personaluppgifter eller enkätsvar. Avidentifiera före inmatning. Verktyget anonymiserar inte uppgifterna och kontrollerar inte gruppgränser automatiskt.
 
-## Data and privacy
-
-The dashboard does not transmit entered data or call an AI service. **Variable values stay in the current tab's memory and are not saved by the dashboard**; reload to discard them. **Clear fields** removes the current template's field values, including their reuse in other templates; it does not clear unrelated fields. Copying puts the prompt and filled values on your clipboard. Pasting into Copilot shares that content with the service under its applicable terms and your organization's policy.
-
-`localStorage` (key `copilot-prompt-dashboard:v1`) stores custom templates, favorites, copy counts, theme and sort order. **Custom template text is persisted and included in JSON exports.** Save reusable instructions and placeholders there, never actual staff records, survey responses or confidential figures.
-
-Only use information your organization allows in Copilot Free. De-identify before entering it: this app does not automatically anonymize data or enforce group-size thresholds. Verify calculations, keep schedule approval with a manager and use survey patterns to improve team processes, not to judge individuals.
-
-The retail update replaces the old developer built-ins with new IDs. Existing custom templates, theme and sort preferences are preserved. Favorites and usage for removed built-ins are not shown or reassigned to unrelated retail prompts.
-
-## Project structure
+## Projektstruktur
 
 ```text
-index.html          Page shell and dialogs
-css/styles.css      Theme tokens, layout and components
-js/lib.js           Pure logic (parsing, filling, filtering, stats, import validation)
-js/templates.js     Built-in prompt templates
-js/app.js           UI rendering, events, persistence
-tests/lib.test.js   Unit tests for js/lib.js
+index.html          Sidstruktur och dialogrutor
+css/styles.css      Formgivning, teman och responsiv layout
+js/lib.js           Fält, sökning, sortering, statistik och import
+js/templates.js     Inbyggda mallar och gemensamma kategoriinstruktioner
+js/app.js           Gränssnitt, händelser och lokal lagring
+tests/lib.test.js   Enhetstester
 ```
 
-## Tests
+Behåll mallarnas id vid översättning så att favoriter och användningshistorik fortsätter att fungera. Nya inbyggda mallar behöver ett unikt id, en kategori med tillhörande instruktioner och en malltext. Fälthjälp hör hemma i `FIELD_HINTS` i `js/app.js`.
 
-The tests use Node's built-in runner (Node 18+), so there's nothing to install:
+## Testa
+
+Kör testerna med Node 18 eller senare. Inga paket behöver installeras:
 
 ```sh
 node --test tests/
 ```
 
-## Browser support
+## Webbläsarstöd
 
-Current versions of Chrome, Edge, Firefox and Safari. Requires `<dialog>`, CSS `:has()` and `color-mix()`.
+Avsett för aktuella versioner av Chrome, Edge, Firefox och Safari. Gränssnittet använder `<dialog>`, `:has()` och `color-mix()`, har ljust och mörkt tema och tar hänsyn till minskad rörelse.

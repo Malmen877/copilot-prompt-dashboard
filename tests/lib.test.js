@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const L = require('../js/lib.js');
 const templates = require('../js/templates.js');
 
-test('built-in templates work as plain Copilot Free chat prompts', () => {
+test('inbyggda mallar fungerar som vanliga instruktioner i Copilot Free', () => {
   assert.ok(templates.length > 0);
   assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, 'template actions need unique IDs');
   for (const template of templates) {
@@ -12,11 +12,11 @@ test('built-in templates work as plain Copilot Free chat prompts', () => {
   }
 });
 
-test('retail searches find sales, schedule and survey workflows without developer templates', () => {
+test('svensk sökning hittar rätt mall inom varje arbetsområde', () => {
   for (const [query, category, id] of [
-    ['daily sales', 'Sales Analysis', 'sales-daily'],
-    ['weekly rota', 'Staff Scheduling', 'schedule-weekly'],
-    ['employee survey themes', 'Employee Surveys', 'survey-themes'],
+    ['gårdagens försäljning', 'Försäljning', 'sales-daily'],
+    ['veckoschema', 'Bemanning', 'schedule-weekly'],
+    ['enkät teman', 'Medarbetarenkäter', 'survey-themes'],
   ]) {
     const results = L.filterTemplates(templates, { query, category });
     assert.ok(results.some((t) => t.id === id), query);
@@ -25,8 +25,9 @@ test('retail searches find sales, schedule and survey workflows without develope
   assert.deepEqual(L.filterTemplates(templates, { query: 'unit tests' }), []);
 });
 
-test('retail tables and scheduling constraints use multiline fields, not single-line inputs', () => {
+test('tabeller och bemanningsunderlag får flerradiga fält även i äldre egna mallar', () => {
   for (const name of [
+    'försäljningsdata', 'jämförelsedata', 'tillgänglighet', 'öppettider', 'bemanningskrav', 'enkätunderlag',
     'sales_data', 'comparison_data', 'team_availability', 'staffing_requirements',
     'draft_schedule', 'scheduling_rules', 'opening_hours', 'labor_budget',
     'survey_data', 'comparison_survey_data', 'forecast_assumptions', 'coverage_gap',
@@ -35,42 +36,49 @@ test('retail tables and scheduling constraints use multiline fields, not single-
   }
   assert.equal(L.isMultiline('reporting_period'), false);
   assert.equal(L.isMultiline('minimum_group_size'), false);
+  assert.equal(L.isMultiline('minsta_gruppstorlek'), false);
 });
 
-test('retail prompts fill every field while preserving pasted tables and shared guidance', () => {
+test('klistrade tabeller och kategorins skyddsinstruktioner följer med i varje mall', () => {
   for (const template of templates) {
     const names = L.extractVariables(template.body);
     assert.ok(names.length > 0, template.id);
-    const values = Object.fromEntries(names.map((name) => [name, name === 'minimum_group_size' ? '5' : 'Column A\tColumn B\nExample\t100']));
+    const values = Object.fromEntries(names.map((name) => [name, name === 'minsta_gruppstorlek' ? '5' : 'Kolumn A\tKolumn B\nExempel\t100']));
     const filled = L.fillTemplate(template.body, values);
     assert.deepEqual(L.unfilledVariables(template.body, values), [], template.id);
-    assert.doesNotMatch(filled, /\{\{|\}\}/, template.id);
-    assert.ok(filled.includes('Column A\tColumn B\nExample\t100'), template.id);
-    if (template.category === 'Employee Surveys') {
-      assert.ok(names.includes('minimum_group_size'), template.id);
-      assert.match(filled, /Minimum reportable group size: 5 respondents/, template.id);
-      assert.match(filled, /Suppress findings for groups below the minimum/, template.id);
+    assert.doesNotMatch(filled, /\{\{|\}\}|\bundefined\b/, template.id);
+    assert.match(filled, /Svara på svenska\.$/, template.id);
+    assert.ok(filled.includes('Kolumn A\tKolumn B\nExempel\t100'), template.id);
+    if (template.id.startsWith('survey-')) {
+      assert.ok(names.includes('minsta_gruppstorlek'), template.id);
+      assert.match(filled, /Minsta redovisningsgrupp: 5 svarande/, template.id);
+      assert.match(filled, /Utelämna resultat för grupper under gränsen/, template.id);
     }
-    if (template.category === 'Staff Scheduling') {
-      assert.match(filled, /draft for human review/, template.id);
-      assert.match(filled, /never silently break one/, template.id);
+    if (template.id.startsWith('schedule-')) {
+      assert.match(filled, /utkast för butikschefens granskning/, template.id);
+      assert.match(filled, /Bryt inte mot ett krav i det tysta/, template.id);
     }
   }
 });
 
-test('extractVariables returns unique names in order and tolerates inner whitespace', () => {
+test('fältnamn kan innehålla svenska bokstäver och omgivande blanksteg', () => {
+  const body = 'Jämför {{ öppettider }} med {{försäljningsdata}} för {{år}}.';
+  assert.deepEqual(L.extractVariables(body), ['öppettider', 'försäljningsdata', 'år']);
+  const values = { öppettider: '10–18', försäljningsdata: '2 000 kr', år: '2026' };
+  assert.equal(L.fillTemplate(body, values), 'Jämför 10–18 med 2 000 kr för 2026.');
+  assert.match(L.renderPreviewHtml(body, values), /title="Öppettider">10–18/);
   assert.deepEqual(L.extractVariables('{{ language }} {{code}} {{language}} {{test-framework}}'), ['language', 'code', 'test-framework']);
   assert.deepEqual(L.extractVariables('{{1bad}} {{}} { {x} } plain'), []);
 });
 
-test('fillTemplate fills values, keeps blank placeholders and does not expand $ patterns', () => {
+test('ifyllning behåller tomma fält och tolkar inte dollartecken', () => {
   const body = 'Use {{lang}} for {{task}}.';
   assert.equal(L.fillTemplate(body, { lang: 'Go', task: '   ' }), 'Use Go for {{task}}.');
   assert.equal(L.fillTemplate('{{v}}', { v: "$& and $1 and $'" }), "$& and $1 and $'");
   assert.deepEqual(L.unfilledVariables(body, { lang: 'Go' }), ['task']);
 });
 
-test('renderPreviewHtml escapes HTML and marks filled, empty and Copilot tokens', () => {
+test('förhandsvisningen skyddar mot HTML och markerar fält och chattkommandon', () => {
   const html = L.renderPreviewHtml('/tests for #selection <b>{{a}}</b> {{b}}', { a: '<script>x</script>' });
   assert.ok(html.includes('<span class="cp-token">/tests</span>'));
   assert.ok(html.includes('<span class="cp-token">#selection</span>'));
@@ -80,12 +88,12 @@ test('renderPreviewHtml escapes HTML and marks filled, empty and Copilot tokens'
   assert.ok(html.includes('<mark class="var-empty">{{b}}</mark>'));
 });
 
-test('extractCopilotTokens only matches standalone tokens', () => {
+test('chattkommandon måste stå för sig själva', () => {
   const tokens = L.extractCopilotTokens('/fix this. See src/tests/a.js and @workspace, not /docs or /fixed').map((t) => t.token);
   assert.deepEqual(tokens, ['/fix', '@workspace']);
 });
 
-test('filterTemplates combines view, category and multi-term search', () => {
+test('vyer, kategorier och flera sökord kan kombineras', () => {
   const templates = [
     { id: 'a', title: 'Alpha', category: 'Testing', tags: ['jest'], body: 'unit tests', builtIn: true },
     { id: 'b', title: 'Beta', category: 'Testing', tags: [], body: 'e2e playwright', builtIn: true },
@@ -98,7 +106,12 @@ test('filterTemplates combines view, category and multi-term search', () => {
   assert.deepEqual(ids({ view: 'custom' }), ['c']);
 });
 
-test('filterTemplates sorts by usage and the recent view forces recency order', () => {
+test('sortering följer svenska alfabetet även när webbläsaren använder ett annat språk', () => {
+  const list = ['Äpple', 'Öppet', 'Zebra', 'År'].map((title) => ({ id: title, title, category: 'Egen' }));
+  assert.deepEqual(L.filterTemplates(list, { sort: 'name' }).map((t) => t.title), ['Zebra', 'År', 'Äpple', 'Öppet']);
+});
+
+test('sortering på användning och vyn Senast använda ger rätt ordning', () => {
   const templates = ['a', 'b', 'c'].map((id) => ({ id, title: id.toUpperCase(), category: 'X', body: '', builtIn: true }));
   const usage = { a: { count: 1, lastUsed: 300 }, c: { count: 5, lastUsed: 100 } };
   const ids = (opts) => L.filterTemplates(templates, Object.assign({ usage }, opts)).map((t) => t.id);
@@ -106,7 +119,7 @@ test('filterTemplates sorts by usage and the recent view forces recency order', 
   assert.deepEqual(ids({ view: 'recent', sort: 'name' }), ['a', 'c']);
 });
 
-test('computeStats ignores usage and favorites for templates that no longer exist', () => {
+test('statistiken bortser från borttagna mallar', () => {
   const templates = [
     { id: 'a', title: 'A', category: 'X', builtIn: true },
     { id: 'b', title: 'B', category: 'Y', builtIn: false },
@@ -119,7 +132,7 @@ test('computeStats ignores usage and favorites for templates that no longer exis
   assert.deepEqual(stats.top, { id: 'b', title: 'B', count: 3 });
 });
 
-test('normalizeImport skips invalid entries, replaces colliding ids and parses tag strings', () => {
+test('import hoppar över ogiltiga mallar, löser id-krockar och läser sökord', () => {
   const { templates, skipped } = L.normalizeImport(
     {
       templates: [
@@ -137,7 +150,7 @@ test('normalizeImport skips invalid entries, replaces colliding ids and parses t
   assert.notEqual(templates[0].id, 'gen-function');
   assert.match(templates[0].id, /^custom-/);
   assert.equal(templates[0].title, 'Mine');
-  assert.equal(templates[0].category, 'Custom');
+  assert.equal(templates[0].category, 'Egen');
   assert.deepEqual(templates[0].tags, ['a', 'b']);
   assert.equal(templates[1].id, 'keep-me');
   assert.throws(() => L.normalizeImport({ nope: true }), /templates/);
