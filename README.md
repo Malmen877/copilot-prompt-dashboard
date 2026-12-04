@@ -9,7 +9,7 @@ Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte schema
 ## Använd biblioteket
 
 1. Öppna en mall. Klistra in ett hanterbart utdrag med kolumnrubriker eller fyll i de korta fälten.
-2. Granska texten i **Förhandsvisning**. Tomma fält är markerade. Fält med samma namn delar värde inom fliken, så kontrollera period och underlag varje gång.
+2. Granska texten i **Förhandsvisning**. Tomma fält är markerade. Ifyllda värden hålls åtskilda per mall och finns bara i flikens minne.
 3. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Öppna Microsoft Copilot Chat med arbetskontot, starta en ny chatt och klistra in texten i meddelandefältet. Skicka den där; biblioteket startar inte chatten och skickar inte innehållet åt dig.
 4. Kontrollera alltid svaret mot butikens underlag. Det är en chef, inte modellen, som godkänner ett schema.
 
@@ -74,9 +74,11 @@ Fältnamn börjar med en bokstav. Å, ä och ö fungerar, liksom siffror, bindes
 
 ## Uppgifter och integritet
 
-Verktyget skickar inte fältinnehåll till någon server. Fältvärden finns bara i flikens minne och töms när sidan laddas om. **Rensa fält** tömmer den öppna mallens fält, även där samma fält används i andra mallar. När du kopierar hamnar texten i urklipp. När du sedan klistrar in den i en extern chatt gäller organisationens regler och tjänstens villkor.
+Verktyget skickar inte fältinnehåll till någon server. Fältvärden finns bara i flikens minne och töms när sidan laddas om. **Rensa fält** tömmer endast den öppna mallens fält. När du kopierar hamnar texten i urklipp. När du sedan klistrar in den i en extern chatt gäller organisationens regler och tjänstens villkor.
 
 Egna mallar, favoriter, användningshistorik, tema och sortering sparas i `localStorage` under nyckeln `copilot-prompt-dashboard:v1`. **Text i en egen mall sparas och exporteras.** Spara därför instruktioner och fältnamn, aldrig verkliga personaluppgifter eller enkätsvar. Avidentifiera före inmatning. Verktyget anonymiserar inte uppgifterna och kontrollerar inte gruppgränser automatiskt.
+
+Välj **Rensa data** för att ta bort egna mallar, favoriter och användningshistorik från webbläsaren. Bekräftelse krävs; egna mallar kan inte återställas efter rensning, så exportera dem först vid behov. Om webbläsaren blockerar lagring eller rensning visas ett felmeddelande. Värden du fyller i är isolerade per mall och försvinner när fliken laddas om.
 
 ## Projektstruktur
 
@@ -87,18 +89,26 @@ js/lib.js           Fält, sökning, sortering, statistik och import
 js/templates.js     Inbyggda mallar och gemensamma kategoriinstruktioner
 js/app.js           Gränssnitt, händelser och lokal lagring
 tests/lib.test.js   Enhetstester
+tests/browser.html  Browserbaserade gränssnitts- och tillgänglighetskontroller
+tests/browser.test.js Kör browserkontrollerna med Chromium och Node
 ```
 
 Behåll mallarnas id vid översättning så att favoriter och användningshistorik fortsätter att fungera. Nya inbyggda mallar behöver ett unikt id, en kategori med tillhörande instruktioner och en malltext. Fälthjälp hör hemma i `FIELD_HINTS` i `js/app.js`.
 
 ## Testa
 
-Kör testerna med Node 18 eller senare. Inga paket behöver installeras:
+Kör enhetstesterna med Node 18 eller senare. Inga paket behöver installeras:
 
 ```sh
-node --test tests/
+node --test tests/*.test.js
 ```
 
 ## Webbläsarstöd
 
 Avsett för aktuella versioner av Chrome, Edge, Firefox och Safari. Gränssnittet använder `<dialog>`, `:has()` och `color-mix()`, har ljust och mörkt tema och tar hänsyn till minskad rörelse.
+
+Browserkontrollerna provar dialoger, tangentbordsgenvägar, import/export, urklipp, sparad data, kontrast och mobil layout. De körs automatiskt med Chromium om det finns installerat; ange `CHROMIUM_BIN` om webbläsaren ligger på en annan plats. Du kan också öppna `/tests/browser.html` via den lokala webbservern i var och en av de webbläsare som stöds:
+
+```sh
+CHROMIUM_BIN=/sökväg/till/chromium node --test tests/browser.test.js
+```

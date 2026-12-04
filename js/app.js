@@ -88,12 +88,44 @@
     );
   }
 
+  function clearSavedData() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (err) {
+      showToast('Webbläsaren blockerade rensningen. Ta bort webbplatsens lagrade data i webbläsarinställningarna.', {
+        type: 'error',
+        duration: 7000,
+      });
+      return;
+    }
+
+    state.custom = [];
+    state.favorites = [];
+    state.usage = {};
+    state.theme = null;
+    state.sort = 'category';
+    state.values = {};
+    state.query = '';
+    state.category = 'all';
+    state.view = 'all';
+    els.search.value = '';
+    applyTheme();
+    render();
+    els.clearDataDialog.close();
+    showToast('Sparade mallar, favoriter och användningshistorik har rensats.', { type: 'success' });
+  }
+
   const $ = (id) => document.getElementById(id);
   const els = {
     search: $('search'),
     importBtn: $('import-btn'),
     importFile: $('import-file'),
     exportBtn: $('export-btn'),
+    clearDataBtn: $('clear-data-btn'),
+    clearDataDialog: $('clear-data-dialog'),
+    clearDataClose: $('clear-data-close'),
+    clearDataCancel: $('clear-data-cancel'),
+    clearDataConfirm: $('clear-data-confirm'),
     themeBtn: $('theme-btn'),
     newBtn: $('new-btn'),
     viewNav: $('view-nav'),
@@ -168,11 +200,19 @@
         JSON.stringify({ custom: state.custom, favorites: state.favorites, usage: state.usage, theme: state.theme, sort: state.sort })
       );
     } catch (err) {
-      showToast('Det gick inte att spara i webbläsaren. Ändringarna försvinner när du stänger sidan.', { type: 'error' });
+      showToast('Det gick inte att spara i webbläsaren. Ändringarna finns kvar tillfälligt; exportera egna mallar innan du lämnar sidan.', {
+        type: 'error',
+        duration: 7000,
+        action: state.custom.length ? { label: 'Exportera mallar', onClick: exportTemplates } : undefined,
+      });
     }
   }
 
   // ------------------------------------------------------------------ Data helpers
+  function templateValues(id) {
+    return state.values[id] || {};
+  }
+
   function allTemplates() {
     return BUILT_IN.concat(state.custom.map((t) => Object.assign({}, t, { builtIn: false })));
   }
@@ -359,7 +399,7 @@
 
     const vars = L.extractVariables(t.body);
     els.varForm.innerHTML = vars.length
-      ? vars.map((name) => variableField(name)).join('')
+      ? vars.map((name) => variableField(name, t.id)).join('')
       : '<p class="muted">Mallen har inga fält att fylla i. Du kan kopiera instruktionen direkt.</p>';
 
     els.detailTip.hidden = !t.tip;
@@ -379,10 +419,10 @@
     updatePreview(t);
   }
 
-  function variableField(name) {
+  function variableField(name, templateId) {
     const id = 'var-' + esc(name);
     const label = esc(L.humanize(name));
-    const value = state.values[name] || '';
+    const value = templateValues(templateId)[name] || '';
     const hint = FIELD_HINTS[name];
     const describedBy = hint ? ' aria-describedby="' + id + '-help"' : '';
     const labelHtml = '<label for="' + id + '">' + label + '</label>';
@@ -403,11 +443,12 @@
 
   function updatePreview(t) {
     const vars = L.extractVariables(t.body);
-    const filled = vars.length - L.unfilledVariables(t.body, state.values).length;
-    els.preview.innerHTML = L.renderPreviewHtml(t.body, state.values);
+    const values = templateValues(t.id);
+    const filled = vars.length - L.unfilledVariables(t.body, values).length;
+    els.preview.innerHTML = L.renderPreviewHtml(t.body, values);
     els.progressBar.style.setProperty('--p', (vars.length ? (filled / vars.length) * 100 : 100) + '%');
     els.progressText.textContent = vars.length ? 'Ifyllda fält: ' + filled + ' av ' + vars.length : 'Inga fält att fylla i';
-    els.charCount.textContent = L.fillTemplate(t.body, state.values).length.toLocaleString('sv-SE') + ' tecken';
+    els.charCount.textContent = L.fillTemplate(t.body, values).length.toLocaleString('sv-SE') + ' tecken';
   }
 
   let copyResetTimer = null;
@@ -449,7 +490,8 @@
   async function copyPrompt(id) {
     const t = findTemplate(id);
     if (!t) return;
-    const ok = await copyToClipboard(L.fillTemplate(t.body, state.values));
+    const values = templateValues(id);
+    const ok = await copyToClipboard(L.fillTemplate(t.body, values));
     if (!ok) {
       showToast('Åtkomst till urklipp blockerades. Markera texten i förhandsvisningen och kopiera den själv.', { type: 'error' });
       return;
@@ -460,7 +502,7 @@
     render();
     if (els.detail.open && state.activeId === id) setCopyButton(true);
 
-    const missing = L.unfilledVariables(t.body, state.values).length;
+    const missing = L.unfilledVariables(t.body, values).length;
     if (missing) {
       showToast('Kopierade ”' + t.title + '”. Antal tomma fält: ' + missing + '.', { type: 'warning' });
     } else {
@@ -485,6 +527,7 @@
     const usage = state.usage[id];
     state.favorites = state.favorites.filter((f) => f !== id);
     delete state.usage[id];
+    delete state.values[id];
     save();
     if (els.detail.open) els.detail.close();
     render();
@@ -565,6 +608,7 @@
     const index = id ? state.custom.findIndex((t) => t.id === id) : -1;
     if (index >= 0) {
       state.custom[index] = Object.assign({ id }, data);
+      delete state.values[id];
     } else {
       id = L.createId(new Set(allTemplates().map((t) => t.id)));
       state.custom.push(Object.assign({ id }, data));
@@ -592,10 +636,19 @@
           { type: 'success' }
         );
       } catch (err) {
-        showToast('Importen misslyckades: ' + (err instanceof SyntaxError ? 'filen innehåller inte giltig JSON.' : err.message), { type: 'error' });
+        showToast(
+          'Importen misslyckades: ' + (err instanceof SyntaxError
+            ? 'filen innehåller inte giltig JSON. Kontrollera filen och välj den igen.'
+            : err.message + ' Kontrollera filen och välj den igen.'),
+          { type: 'error', duration: 7000, action: { label: 'Välj fil', onClick: () => els.importFile.click() } }
+        );
       }
     };
-    reader.onerror = () => showToast('Det gick inte att läsa filen.', { type: 'error' });
+    reader.onerror = () => showToast('Det gick inte att läsa filen. Kontrollera filen och välj den igen.', {
+      type: 'error',
+      duration: 7000,
+      action: { label: 'Välj fil', onClick: () => els.importFile.click() },
+    });
     reader.readAsText(file);
   }
 
@@ -753,7 +806,8 @@
     els.varForm.addEventListener('input', (e) => {
       const name = e.target.dataset && e.target.dataset.var;
       if (!name) return;
-      state.values[name] = e.target.value;
+      if (!state.values[state.activeId]) state.values[state.activeId] = {};
+      state.values[state.activeId][name] = e.target.value;
       const t = findTemplate(state.activeId);
       if (t) updatePreview(t);
     });
@@ -767,7 +821,7 @@
     els.detailReset.addEventListener('click', () => {
       const t = findTemplate(state.activeId);
       if (!t) return;
-      L.extractVariables(t.body).forEach((name) => delete state.values[name]);
+      delete state.values[t.id];
       renderDetail(t);
       const first = els.varForm.querySelector('.var-input');
       if (first) first.focus();
@@ -779,6 +833,7 @@
       }
     });
     els.detail.addEventListener('close', () => {
+      if (els.detail.open) return;
       state.activeId = null;
       setCopyButton(false);
     });
@@ -793,7 +848,7 @@
     els.editorClose.addEventListener('click', () => els.editor.close());
 
     // Close dialogs when clicking the backdrop; keep toasts visible after a dialog closes
-    [els.detail, els.editor].forEach((dialog) => {
+    [els.detail, els.editor, els.clearDataDialog].forEach((dialog) => {
       dialog.addEventListener('click', (e) => {
         if (e.target === dialog) dialog.close();
       });
@@ -809,6 +864,14 @@
       els.importFile.value = '';
     });
     els.exportBtn.addEventListener('click', exportTemplates);
+    els.clearDataBtn.addEventListener('click', () => {
+      els.clearDataDialog.showModal();
+      placeToasts();
+      els.clearDataConfirm.focus();
+    });
+    els.clearDataClose.addEventListener('click', () => els.clearDataDialog.close());
+    els.clearDataCancel.addEventListener('click', () => els.clearDataDialog.close());
+    els.clearDataConfirm.addEventListener('click', clearSavedData);
     els.themeBtn.addEventListener('click', () => {
       state.theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
       save();

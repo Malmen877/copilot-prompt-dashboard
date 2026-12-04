@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <title>Butiksindex browser tests</title>
+  </head>
+  <body>
+    <pre id="results" aria-live="polite">Kör webbläsartester …</pre>
+    <iframe id="app" src="../index.html" title="Butiksindex testvy" style="width: 1100px; height: 900px; border: 0"></iframe>
+    <script>
+      (async function () {
+        const output = document.getElementById('results');
+        const frame = document.getElementById('app');
+        const checks = [];
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const waitFor = async (predicate) => {
+          for (let attempt = 0; attempt < 40; attempt += 1) {
+            if (predicate()) return true;
+            await wait(50);
+          }
+          return predicate();
+        };
+        const check = (condition, message) => {
+          if (!condition) throw new Error(message);
+          checks.push('PASS ' + message);
+        };
+        const contrast = (foreground, background) => {
+          const luminance = (color) => {
+            const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map((value) => {
+              const normalized = value / 255;
+              return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+            });
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+          };
+          const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        };
+
+        try {
+          await new Promise((resolve) => {
+            if (frame.contentDocument?.readyState === 'complete') resolve();
+            else frame.addEventListener('load', resolve, { once: true });
+          });
+          await wait(100);
+          const w = frame.contentWindow;
+          const d = frame.contentDocument;
+          Object.defineProperty(w.navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (text) => { w.copiedText = text; } },
+          });
+          Object.defineProperty(w, 'isSecureContext', { configurable: true, value: true });
+
+          check(d.querySelector('#result-count[aria-live="polite"]'), 'search result count is announced');
+          check(d.querySelector('#toasts[aria-live="polite"]'), 'toast messages have a live region');
+          d.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+          check(d.activeElement === d.querySelector('#search'), 'slash keyboard shortcut focuses search');
+
+          d.querySelector('#quick-start').click();
+          await wait(50);
+          check(d.querySelector('#detail').open, 'quick start opens the labelled template dialog');
+          const dailyField = d.querySelector('#var-form [data-var="försäljningsdata"]');
+          dailyField.value = 'PRIVAT TESTUNDERLAG';
+          dailyField.dispatchEvent(new w.Event('input', { bubbles: true }));
+          check(d.querySelector('#preview').textContent.includes('PRIVAT TESTUNDERLAG'), 'preview reflects entered field values');
+          d.querySelector('#detail').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
+          await wait(50);
+          check(w.copiedText.includes('PRIVAT TESTUNDERLAG'), 'Ctrl+Enter copies the filled prompt');
+          check(d.querySelector('#toasts [role="status"]'), 'successful copy announces its status');
+          d.querySelector('#detail-close').click();
+          await wait(50);
+          d.querySelector('#grid [data-id="sales-weekly"] [data-action="open"]').click();
+          await wait(50);
+          check(d.querySelector('#var-form [data-var="försäljningsdata"]').value === '', 'field values do not leak between templates');
+          d.querySelector('#var-form [data-var="jämförelsedata"]').value = 'temporary';
+          d.querySelector('#var-form [data-var="jämförelsedata"]').dispatchEvent(new w.Event('input', { bubbles: true }));
+          const resetButton = d.querySelector('#detail-reset');
+          let resetClicked = false;
+          resetButton.addEventListener('click', () => { resetClicked = true; });
+          resetButton.click();
+          const resetValue = d.querySelector('#var-form [data-var="jämförelsedata"]').value;
+          check(resetClicked && resetValue === '', 'reset clears the active template fields');
+          d.querySelector('#detail-close').click();
+          await wait(50);
+
+          d.querySelector('#new-btn').click();
+          await wait(50);
+          check(d.querySelector('#editor').open && d.querySelector('#editor-title').textContent === 'Ny mall', 'new template editor opens accessibly');
+          d.querySelector('#editor-cancel').click();
+          await wait(50);
+
+          const fileInput = d.querySelector('#import-file');
+          const transfer = new w.DataTransfer();
+          transfer.items.add(new w.File([JSON.stringify({ templates: [{ title: 'Browserimport', body: 'Test {{data}}' }] })], 'import.json', { type: 'application/json' }));
+          fileInput.files = transfer.files;
+          fileInput.dispatchEvent(new w.Event('change', { bubbles: true }));
+          const imported = await waitFor(() => [...d.querySelectorAll('.card-title')].some((title) => title.textContent === 'Browserimport'));
+          check(imported, 'JSON import adds a custom template');
+
+          let exportedBlob = null;
+          let downloadName = '';
+          w.URL.createObjectURL = (blob) => { exportedBlob = blob; return 'blob:browser-test'; };
+          d.addEventListener('click', (event) => {
+            if (event.target.closest('a[download]')) {
+              downloadName = event.target.closest('a[download]').download;
+              event.preventDefault();
+            }
+          }, true);
+          d.querySelector('#export-btn').click();
+          const exportedText = await exportedBlob.text();
+          check(downloadName === 'butiksindex-mallar.json' && exportedText.includes('Browserimport'), 'export downloads custom templates as JSON');
+
+          const invalidTransfer = new w.DataTransfer();
+          invalidTransfer.items.add(new w.File(['not json'], 'invalid.json', { type: 'application/json' }));
+          fileInput.files = invalidTransfer.files;
+          fileInput.dispatchEvent(new w.Event('change', { bubbles: true }));
+          const invalidImportRecovery = await waitFor(() => d.querySelector('#toasts .toast-error .toast-action'));
+          check(invalidImportRecovery, 'invalid import gives an actionable recovery option');
+          let retryClicked = false;
+          fileInput.addEventListener('click', () => { retryClicked = true; }, { once: true });
+          d.querySelector('#toasts .toast-error .toast-action').click();
+          check(retryClicked, 'import recovery action reopens the file picker');
+
+          d.querySelector('#grid [data-id="sales-daily"] [data-action="favorite"]').click();
+          await wait(50);
+          check(JSON.parse(w.localStorage.getItem('copilot-prompt-dashboard:v1')).custom.length === 1, 'saved custom templates are stored locally');
+          d.querySelector('#clear-data-btn').click();
+          await wait(30);
+          check(d.querySelector('#clear-data-dialog').open, 'clearing saved data requires confirmation');
+          d.querySelector('#clear-data-cancel').click();
+          await wait(30);
+          check(JSON.parse(w.localStorage.getItem('copilot-prompt-dashboard:v1')).custom.length === 1, 'cancelling preserves saved data');
+          d.querySelector('#clear-data-btn').click();
+          d.querySelector('#clear-data-confirm').click();
+          await wait(50);
+          check(w.localStorage.getItem('copilot-prompt-dashboard:v1') === null, 'confirmed reset removes saved browser data');
+          check(d.querySelectorAll('.card').length === w.DEFAULT_TEMPLATES.length, 'reset restores the built-in library');
+
+          const storageDescriptor = Object.getOwnPropertyDescriptor(w.Storage.prototype, 'setItem');
+          Object.defineProperty(w.Storage.prototype, 'setItem', { configurable: true, value: () => { throw new Error('quota'); } });
+          d.querySelector('#theme-btn').click();
+          check(d.querySelector('#toasts .toast-error'), 'storage failure is announced to the user');
+          Object.defineProperty(w.Storage.prototype, 'setItem', storageDescriptor);
+
+          const root = d.documentElement;
+          root.dataset.theme = 'light';
+          const lightContrast = contrast(w.getComputedStyle(d.body).color, w.getComputedStyle(d.body).backgroundColor);
+          root.dataset.theme = 'dark';
+          const darkContrast = contrast(w.getComputedStyle(d.body).color, w.getComputedStyle(d.body).backgroundColor);
+          check(lightContrast >= 4.5 && darkContrast >= 4.5, 'body text meets WCAG AA contrast in both themes');
+          frame.style.width = '375px';
+          await wait(100);
+          check(d.documentElement.scrollWidth <= d.documentElement.clientWidth, 'mobile layout has no horizontal page overflow');
+          check(w.getComputedStyle(d.querySelector('#filter-toggle')).display !== 'none', 'mobile filter control remains available');
+          frame.style.width = '1100px';
+          await wait(50);
+          check(w.getComputedStyle(d.querySelector('#filter-toggle')).display === 'none', 'desktop layout uses the expanded sidebar');
+
+          output.dataset.result = 'passed';
+          output.textContent = checks.join('\n');
+        } catch (error) {
+          output.dataset.result = 'failed';
+          output.textContent = checks.concat('FAIL ' + error.message).join('\n');
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -35,6 +35,9 @@
         <button type="button" class="btn" id="export-btn" aria-label="Exportera mallar" title="Exportera egna mallar som JSON">
           <span data-icon="export"></span><span class="btn-label">Exportera</span>
         </button>
+        <button type="button" class="btn" id="clear-data-btn" aria-label="Rensa sparade data" title="Rensa egna mallar, favoriter och användningshistorik">
+          <span data-icon="trash"></span><span class="btn-label">Rensa data</span>
+        </button>
         <button type="button" class="icon-btn bordered" id="theme-btn"></button>
         <button type="button" class="btn btn-primary" id="new-btn" aria-label="Ny mall" title="Ny mall">
           <span data-icon="plus"></span><span class="btn-label">Ny mall</span>
@@ -212,6 +215,23 @@
           <button type="submit" class="btn btn-primary"><span data-icon="check"></span>Spara mall</button>
         </footer>
       </form>
+    </dialog>
+
+    <dialog id="clear-data-dialog" aria-labelledby="clear-data-title" aria-describedby="clear-data-description">
+      <div class="dialog-inner">
+        <header class="dialog-head">
+          <div class="dialog-head-text">
+            <h2 id="clear-data-title">Rensa sparade data?</h2>
+            <p id="clear-data-description" class="muted">Detta tar bort egna mallar, favoriter och användningshistorik från den här webbläsaren. Även tema och sortering återställs. Åtgärden kan inte ångras; exportera egna mallar först om du vill behålla dem.</p>
+          </div>
+          <button type="button" class="icon-btn" id="clear-data-close" aria-label="Stäng"></button>
+        </header>
+        <footer class="dialog-foot">
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="clear-data-cancel">Avbryt</button>
+          <button type="button" class="btn btn-danger" id="clear-data-confirm">Rensa sparade data</button>
+        </footer>
+      </div>
     </dialog>
 
     <div class="toast-region" id="toasts" aria-live="polite"></div>
