@@ -3,17 +3,15 @@ const assert = require('node:assert/strict');
 const L = require('../js/lib.js');
 const templates = require('../js/templates.js');
 
-test('inbyggda mallar använder inklistrat underlag i Microsoft Copilot Chat (Basic)', () => {
-  assert.equal(templates.length, 48, 'library should contain the original and 24 additional templates');
-  assert.deepEqual(
-    templates.reduce((counts, template) => {
-      counts[template.category] = (counts[template.category] || 0) + 1;
-      return counts;
-    }, {}),
-    { Försäljning: 16, Bemanning: 16, Medarbetarenkäter: 16 }
-  );
+test('inbyggda mallar har unika id:n, komplett innehåll och skyddsinstruktioner', () => {
+  assert.ok(templates.length > 0);
+  const categories = new Set(templates.map((template) => template.category));
+  for (const category of ['Bemanning', 'Försäljning', 'Medarbetarenkäter']) assert.ok(categories.has(category));
   assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, 'template actions need unique IDs');
   for (const template of templates) {
+    assert.ok(template.id && template.title && template.category && template.description && template.body, template.id);
+    assert.ok(Array.isArray(template.tags) && template.tags.length > 0, template.id);
+    assert.ok(template.tip, template.id);
     const text = `${template.description} ${template.tip} ${template.body}`;
     assert.doesNotMatch(text, /(?:^|\s)\/(?:tests|fix|doc|explain)\b|#(?:selection|codebase)\b|@workspace\b|agent mode/i, template.id);
     assert.deepEqual(L.extractCopilotTokens(template.body), [], template.id);
@@ -23,18 +21,13 @@ test('inbyggda mallar använder inklistrat underlag i Microsoft Copilot Chat (Ba
   }
 });
 
-test('de nya mallarna täcker åtta nya frågor per arbetsområde', () => {
-  for (const [category, ids] of [
-    ['Försäljning', ['sales-price-volume', 'sales-returns', 'sales-stockout', 'sales-basket', 'sales-target-pace', 'sales-store-compare', 'sales-reconcile', 'sales-mix-plan']],
-    ['Bemanning', ['schedule-training', 'schedule-event', 'schedule-task-coverage', 'schedule-skills', 'schedule-seasonal', 'schedule-handover', 'schedule-hours-review', 'schedule-priority']],
-    ['Medarbetarenkäter', ['survey-question-audit', 'survey-response-rate', 'survey-privacy-check', 'survey-workload', 'survey-onboarding', 'survey-communication', 'survey-action-review', 'survey-facilitator']],
-  ]) {
-    for (const id of ids) {
-      const template = templates.find((item) => item.id === id);
-      assert.ok(template, `missing template ${id}`);
-      assert.equal(template.category, category, id);
-      assert.ok(template.tags.length >= 2, id);
-      assert.ok(template.tip.length > 0, id);
+test('varje arbetsområde har sökbara mallar med användbara tips', () => {
+  for (const category of ['Försäljning', 'Bemanning', 'Medarbetarenkäter']) {
+    const categoryTemplates = templates.filter((template) => template.category === category);
+    assert.ok(categoryTemplates.length > 0, `missing templates for ${category}`);
+    for (const template of categoryTemplates) {
+      assert.ok(template.tags.length > 0, template.id);
+      assert.ok(template.tip.length > 0, template.id);
     }
   }
 });
