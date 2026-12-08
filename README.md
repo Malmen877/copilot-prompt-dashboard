@@ -1,6 +1,6 @@
 # Butiksindex
 
-**Butiksindex** är ett promptbibliotek för butikschefer som använder **Microsoft Copilot Chat (Basic) med arbetskonto** — inte GitHub Copilot. Här samlar du underlag, fyller i en mall och kopierar en färdig instruktion till chatten. Börja med **Följ upp gårdagens försäljning** för att jämföra dagskassan med målet.
+**Butiksindex** är ett promptbibliotek för butikschefer som använder **Microsoft Copilot Chat (Basic) med arbetskonto** — inte GitHub Copilot. Välj en färdig instruktion och använd den med din PDF- eller Excel-rapport i chatten. Börja med **Följ upp gårdagens försäljning** för att jämföra dagskassan med målet.
 
 Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte scheman och är inte anslutet till butikens kassa-, personal- eller kalkylsystem. Svaret visas i din separata chatt med Copilot. Den svartvita, redaktionella formen är inspirerad av Weekday; Butiksindex är en fristående tjänst utan officiell koppling till Weekday.
 
@@ -8,27 +8,27 @@ Verktyget skapar instruktioner. Det utför inte analysen, publicerar inte schema
 
 ## Använd biblioteket
 
-1. Öppna en mall. Klistra in ett hanterbart utdrag med kolumnrubriker eller fyll i de korta fälten.
-2. Granska texten i **Förhandsvisning**. Tomma fält är markerade. Ifyllda värden hålls åtskilda per mall och finns bara i flikens minne.
-3. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Öppna Microsoft Copilot Chat med arbetskontot, starta en ny chatt och klistra in texten i meddelandefältet. Skicka den där; biblioteket startar inte chatten och skickar inte innehållet åt dig.
-4. Kontrollera alltid svaret mot butikens underlag. Det är en chef, inte modellen, som godkänner ett schema.
+1. Öppna en mall. Om allt står i filen behöver du inte fylla i något. Saknas till exempel gårdagens mål kan du lägga till det under **Lägg till uppgifter som saknas i filen**.
+2. Välj **Kopiera instruktion** eller tryck `Ctrl`/`⌘` + `Enter`. Klistra in texten i en ny [Microsoft Copilot Chat](https://m365.cloud.microsoft/chat) med ditt arbetskonto.
+3. Bifoga PDF- eller Excel-filen **i chatten**, inte på Butiksindex. Saknas knappen för att bifoga kan du klistra in de relevanta raderna med rubriker i stället. Skicka meddelandet.
+4. Jämför svaret med originalet. Finns en skillnad mellan Copilots summa och rapportens total, red ut den innan du använder resultatet. Det är butikschefen som godkänner schemat.
 
 Sök i titlar, sökord, beskrivningar och instruktioner. Tryck `/` för att komma till sökrutan. Filtrera efter kategori eller välj **Favoriter**, **Senast använda** eller **Mina mallar**. På mobil öppnar du **Filtrera biblioteket**. Under **Din användning** visas statistik för den här webbläsaren.
 
 ## Anpassat för Copilot Chat (Basic)
 
-Mallarna använder vanlig text och det underlag du själv klistrar in. De förutsätter inte ett betalt Microsoft 365 Copilot-tillägg, agenter, särskilda modeller, filuppladdning eller Copilot direkt i Excel, Word eller Outlook. De ber inte heller chatten att hämta uppgifter från Teams, SharePoint, e-post eller butikssystem. Resultatet efterfrågas som text eller tabeller direkt i chatten, inte som automatiska ändringar i dina filer.
+Mallarna ber Copilot läsa det du bifogar eller klistrar in, inte hämta uppgifter från Teams, SharePoint, e-post eller butikssystem. Resultatet visas som text eller tabeller i chatten. Ingen arbetsbok eller tidrapport ändras.
 
-Tillgängliga funktioner och användningsgränser beror på kontot och organisationens inställningar. Biblioteket kontrollerar inte din licens. Klistra in ett hanterbart utdrag i stället för en hel arbetsbok, och kontrollera beräkningarna i originalunderlaget.
+Tillgängliga funktioner och användningsgränser beror på kontot och organisationens inställningar. Dela bara godkänt underlag. Gör en kopia med enbart relevanta sidor eller blad, inte en hel personalfil med dolda flikar. Att ersätta namn med personalkoder gör inte automatiskt uppgifterna anonyma.
 
 ## Arbetsområden
 
-Biblioteket innehåller 48 svenska mallar, 16 per arbetsområde. De täcker bland annat försäljningsmix, returer och varubrist; utbildning, kompetenstäckning och arbetsuppgifter; samt enkätfrågor, integritet och uppföljning. Varje kopierad instruktion ber Copilot att svara på svenska.
+Biblioteket innehåller 51 svenska mallar: 16 för försäljning, 19 för HR och bemanning samt 16 för medarbetarenkäter. Varje inbyggd mall ber om ett svar på enkel svenska.
 
 | Område | Exempel på frågor |
 | --- | --- |
 | Försäljning | Hur gick gårdagen mot mål? Vad förklarar försäljningsförändringen? Hur påverkar returer eller varubrist? |
-| Bemanning | Vilka roller saknar täckning? Ryms utbildning och arbetsuppgifter i schemat? Hur förbereder vi högsäsong? |
+| Bemanning (HRM) | Vem täcker kassa och provrum under rasten? Vilka stämplingar saknas? Vilka schemaavvikelser behöver kontrolleras? |
 | Medarbetarenkäter | Vilka teman återkommer? Är frågorna neutrala? Hur följer vi upp resultat integritetssäkert? |
 
 Ange period, valuta, definitioner och jämförelsetal för försäljning. För scheman behövs personalkoder, roller, tillgänglighet, minsta bemanning och butikens bindande regler för arbetstid och vila. För enkäter behövs bland annat frågor, skalor, antal tillfrågade och svarande samt organisationens minsta redovisningsgrupp. Utelämna resultat från för små grupper; en antalsgräns garanterar inte anonymitet.
@@ -46,7 +46,7 @@ Granska försäljningen för {{rapportperiod}}: {{försäljningsdata}}
 Visa skillnaden mot mål, hur du räknat och vad vi behöver kontrollera i kassan.
 ```
 
-Fältnamn börjar med en bokstav. Å, ä och ö fungerar, liksom siffror, bindestreck och understreck efter första bokstaven. Exempelvis visas `{{minsta_gruppstorlek}}` som **Minsta gruppstorlek**. Underlag som `{{försäljningsdata}}` får flera rader så att en tabell kan klistras in. Tomma fält behåller sina klamrar i den kopierade texten. Egna mallar och tidigare importerade texter översätts inte automatiskt.
+Fältnamn börjar med en bokstav. Å, ä och ö fungerar, liksom siffror, bindestreck och understreck efter första bokstaven. Exempelvis visas `{{minsta_gruppstorlek}}` som **Minsta gruppstorlek**. Underlag som `{{försäljningsdata}}` får flera rader så att en tabell kan klistras in. I egna mallar behåller tomma fält sina klamrar; i inbyggda mallar står det i stället ”se underlaget”. Egna mallar och tidigare importerade texter ändras inte automatiskt.
 
 Äldre egna mallar med GitHub-specifika kommandon, exempelvis `@workspace` eller `/tests`, behålls men får en förklaring om att kommandona inte hör till Microsoft Copilot Chat. Ersätt dem med vanliga instruktioner innan användning.
 

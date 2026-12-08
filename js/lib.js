@@ -62,9 +62,9 @@
     return Array.from(seen);
   }
 
-  /** Replaces filled placeholders; blank or missing values keep their {{placeholder}}. */
-  function fillTemplate(body, values) {
-    return String(body).replace(VAR_RE, (match, name) => (hasValue(values, name) ? values[name] : match));
+  /** Custom templates keep blank placeholders; file-based prompts supply a readable fallback. */
+  function fillTemplate(body, values, fallback) {
+    return String(body).replace(VAR_RE, (match, name) => (hasValue(values, name) ? values[name] : fallback ?? match));
   }
 
   function unfilledVariables(body, values) {
@@ -82,7 +82,7 @@
   }
 
   /** Safe HTML for the live preview: filled values, empty placeholders and Copilot tokens are wrapped. */
-  function renderPreviewHtml(body, values) {
+  function renderPreviewHtml(body, values, fallback) {
     const text = String(body);
     let html = '';
     let last = 0;
@@ -90,7 +90,7 @@
       html += highlightTokens(escapeHtml(text.slice(last, m.index)));
       html += hasValue(values, m[1])
         ? '<span class="var-filled" title="' + escapeHtml(humanize(m[1])) + '">' + escapeHtml(values[m[1]]) + '</span>'
-        : '<mark class="var-empty">' + escapeHtml(m[0]) + '</mark>';
+        : fallback == null ? '<mark class="var-empty">' + escapeHtml(m[0]) + '</mark>' : escapeHtml(fallback);
       last = m.index + m[0].length;
     }
     return html + highlightTokens(escapeHtml(text.slice(last)));

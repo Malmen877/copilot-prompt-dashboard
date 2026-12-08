@@ -15,9 +15,9 @@ test('inbyggda mallar har unika id:n, komplett innehåll och skyddsinstruktioner
     const text = `${template.description} ${template.tip} ${template.body}`;
     assert.doesNotMatch(text, /(?:^|\s)\/(?:tests|fix|doc|explain)\b|#(?:selection|codebase)\b|@workspace\b|agent mode/i, template.id);
     assert.deepEqual(L.extractCopilotTokens(template.body), [], template.id);
-    assert.match(template.body, /^Använd endast underlaget som jag klistrar in här\./, template.id);
-    assert.match(template.body, /Utgå inte från att du har åtkomst till mina filer, min e-post, Teams eller butikens system\./, template.id);
-    assert.match(template.body, /Redovisa resultatet direkt i chatten\./, template.id);
+    assert.match(template.body, /PDF- eller Excel-filer.*bifogar.*klistrar in/, template.id);
+    assert.match(template.body, /Hämta inget från butikens system/, template.id);
+    assert.match(template.body, /tabell är oläslig.*kort utdrag med rubriker/, template.id);
   }
 });
 
@@ -36,7 +36,11 @@ test('svensk sökning hittar rätt mall inom varje arbetsområde', () => {
   for (const [query, category, id] of [
     ['gårdagens försäljning', 'Försäljning', 'sales-daily'],
     ['veckoschema', 'Bemanning', 'schedule-weekly'],
+    ['HRM positionsschema', 'Bemanning', 'schedule-positions'],
+    ['stämpelklocksschema', 'Bemanning', 'schedule-clock'],
+    ['schemaavvikelser', 'Bemanning', 'schedule-deviations'],
     ['enkät teman', 'Medarbetarenkäter', 'survey-themes'],
+    ['medarbetarundersökning', 'Medarbetarenkäter', 'survey-scores'],
   ]) {
     const results = L.filterTemplates(templates, { query, category });
     assert.ok(results.some((t) => t.id === id), query);
@@ -72,11 +76,11 @@ test('klistrade tabeller och kategorins skyddsinstruktioner följer med i varje 
     const filled = L.fillTemplate(template.body, values);
     assert.deepEqual(L.unfilledVariables(template.body, values), [], template.id);
     assert.doesNotMatch(filled, /\{\{|\}\}|\bundefined\b/, template.id);
-    assert.match(filled, /Svara på svenska\.$/, template.id);
+    assert.match(filled, /Svara på svenska direkt i chatten/, template.id);
     assert.ok(filled.includes('Kolumn A\tKolumn B\nExempel\t100'), template.id);
     if (template.id.startsWith('survey-')) {
       assert.ok(names.includes('minsta_gruppstorlek'), template.id);
-      assert.match(filled, /Minsta redovisningsgrupp: 5 svarande/, template.id);
+      assert.match(filled, /Minsta redovisningsgrupp \(antal svarande\): 5/, template.id);
       assert.match(filled, /Utelämna resultat för grupper under gränsen/, template.id);
     }
     if (template.id.startsWith('schedule-')) {

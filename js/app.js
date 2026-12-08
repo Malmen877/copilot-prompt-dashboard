@@ -8,7 +8,7 @@
   const esc = L.escapeHtml;
 
   const FIELD_HINTS = {
-    försäljningsdata: 'Klistra in rubriker, datum och belopp per butik eller vara. Ange valuta och hur moms, rabatter och returer räknas.',
+    försäljningsdata: 'Om något saknas i rapporten kan du lägga till datum, belopp, valuta eller hur returer räknas här.',
     jämförelsedata: 'Ta med datum och samma definitioner för båda perioderna. Skriv om ett jämförbart underlag saknas.',
     butiksuppgifter: 'Ange period, valuta och händelser som påverkat handeln. Utelämna uppgifter om enskilda kunder och medarbetare.',
     rapportperiod: 'Ange första och sista datum, till exempel 2026-12-07 till 2026-12-13.',
@@ -40,6 +40,8 @@
     planerade_timmar: 'Ange summerade timmar per datum, roll eller personalkod och samma period som utfallet.',
     arbetade_timmar: 'Ange summerade timmar på samma nivå och period som planeringen. Utelämna löner och personalakter.',
     tidsregler: 'Beskriv hur betalda raster, frånvaro, avrundning och periodgränser räknas.',
+    stämpeldata: 'Ange personalkod, datum, tid och om det är en in- eller utstämpling. Ta inte med namn.',
+    avvikelsedata: 'Ange ändringens datum, personalkod, nya tider och om ändringen har godkänts. Utelämna privata skäl.',
     enkätfrågor: 'Klistra in frågeformuleringar, svarsalternativ och skala. Ta inte med enskilda svar.',
     svarsantal: 'Ange endast antal inbjudna, svarande och fullständiga svar; inga namn eller svar per person.',
     delningsutkast: 'Klistra in ett avidentifierat utkast med sammanställda resultat. Ta bort namn och igenkännbara exempel.',
@@ -213,6 +215,10 @@
     return state.values[id] || {};
   }
 
+  function blankFieldText(t) {
+    return t.builtIn ? 'se underlaget' : undefined;
+  }
+
   function allTemplates() {
     return BUILT_IN.concat(state.custom.map((t) => Object.assign({}, t, { builtIn: false })));
   }
@@ -341,7 +347,7 @@
       '<p class="card-desc">' + esc(t.description || t.body.split('\n')[0]) + '</p>' +
       tags +
       '<div class="card-foot">' +
-      '<span class="meta">' + icon('braces', 14) + (vars.length ? vars.length + ' fält' : 'Klar att kopiera') + '</span>' +
+      '<span class="meta">' + icon('braces', 14) + (t.builtIn ? 'PDF / Excel' : vars.length ? vars.length + ' fält' : 'Klar att kopiera') + '</span>' +
       (copies ? '<span class="meta" title="Antal kopieringar">Kopierad ' + copies + '×</span>' : '') +
       '<button type="button" class="card-open" data-action="open" aria-label="Öppna mall: ' + esc(t.title) + '">Öppna mall <span aria-hidden="true">&rarr;</span></button>' +
       '<button type="button" class="icon-btn card-copy" data-action="copy" title="Snabbkopiera" aria-label="Kopiera instruktion: ' + esc(t.title) + '">' + icon('copy', 16) + '</button>' +
@@ -383,10 +389,11 @@
     if (!t) return;
     state.activeId = id;
     renderDetail(t);
+    $('field-options').open = !t.builtIn;
     if (!els.detail.open) els.detail.showModal();
     placeToasts();
     const first = els.varForm.querySelector('.var-input');
-    (first || els.detailCopy).focus();
+    (t.builtIn ? els.detailTitle : first || els.detailCopy).focus();
   }
 
   function renderDetail(t) {
@@ -398,6 +405,8 @@
     renderDetailStar(t);
 
     const vars = L.extractVariables(t.body);
+    $('field-options').hidden = !vars.length;
+    $('field-summary').textContent = t.builtIn ? 'Lägg till uppgifter som saknas i filen (valfritt)' : 'Fyll i mallens fält';
     els.varForm.innerHTML = vars.length
       ? vars.map((name) => variableField(name, t.id)).join('')
       : '<p class="muted">Mallen har inga fält att fylla i. Du kan kopiera instruktionen direkt.</p>';
@@ -445,10 +454,11 @@
     const vars = L.extractVariables(t.body);
     const values = templateValues(t.id);
     const filled = vars.length - L.unfilledVariables(t.body, values).length;
-    els.preview.innerHTML = L.renderPreviewHtml(t.body, values);
+    els.detailReset.hidden = !filled;
+    els.preview.innerHTML = L.renderPreviewHtml(t.body, values, blankFieldText(t));
     els.progressBar.style.setProperty('--p', (vars.length ? (filled / vars.length) * 100 : 100) + '%');
     els.progressText.textContent = vars.length ? 'Ifyllda fält: ' + filled + ' av ' + vars.length : 'Inga fält att fylla i';
-    els.charCount.textContent = L.fillTemplate(t.body, values).length.toLocaleString('sv-SE') + ' tecken';
+    els.charCount.textContent = els.preview.textContent.length.toLocaleString('sv-SE') + ' tecken';
   }
 
   let copyResetTimer = null;
@@ -491,7 +501,7 @@
     const t = findTemplate(id);
     if (!t) return;
     const values = templateValues(id);
-    const ok = await copyToClipboard(L.fillTemplate(t.body, values));
+    const ok = await copyToClipboard(L.fillTemplate(t.body, values, blankFieldText(t)));
     if (!ok) {
       showToast('Åtkomst till urklipp blockerades. Markera texten i förhandsvisningen och kopiera den själv.', { type: 'error' });
       return;
@@ -503,7 +513,9 @@
     if (els.detail.open && state.activeId === id) setCopyButton(true);
 
     const missing = L.unfilledVariables(t.body, values).length;
-    if (missing) {
+    if (t.builtIn) {
+      showToast('Instruktionen är kopierad. Klistra in den i Copilot Chat och bifoga din PDF eller Excel-fil där.', { type: 'success' });
+    } else if (missing) {
       showToast('Kopierade ”' + t.title + '”. Antal tomma fält: ' + missing + '.', { type: 'warning' });
     } else {
       showToast('Kopierade ”' + t.title + '”. Klistra in instruktionen i Microsoft Copilot Chat.', { type: 'success' });
@@ -824,7 +836,7 @@
       delete state.values[t.id];
       renderDetail(t);
       const first = els.varForm.querySelector('.var-input');
-      if (first) first.focus();
+      ($('field-options').open && first ? first : els.detailCopy).focus();
     });
     els.detail.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

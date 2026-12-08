@@ -30,7 +30,7 @@
 
       <div class="topbar-actions">
         <button type="button" class="btn" id="import-btn" aria-label="Importera mallar" title="Importera mallar från en JSON-fil">
-          <span data-icon="import"></span><span class="btn-label">Importera</span>
+          <span data-icon="import"></span><span class="btn-label">Importera mallar</span>
         </button>
         <button type="button" class="btn" id="export-btn" aria-label="Exportera mallar" title="Exportera egna mallar som JSON">
           <span data-icon="export"></span><span class="btn-label">Exportera</span>
@@ -72,7 +72,12 @@
           <div class="intro">
             <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Utgåva 01 / Butiksdrift</p>
             <h1 id="page-title">Butikens<br />arbetsbok.</h1>
-            <p>Följ upp försäljningen, lägg nästa veckas schema och förstå vad teamet lyfter. Fyll i en mall och klistra in instruktionen i Microsoft Copilot Chat (Basic) med ditt arbetskonto.</p>
+            <p>Följ upp försäljningen, förstå medarbetarundersökningen eller planera HR och bemanning.</p>
+            <ol class="start-steps">
+              <li>Välj en mall och kopiera instruktionen.</li>
+              <li>Öppna <a href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer">Microsoft Copilot Chat</a> med ditt arbetskonto.</li>
+              <li>Klistra in instruktionen, bifoga din PDF eller Excel-fil <strong>i chatten</strong> och skicka.</li>
+            </ol>
           </div>
           <button type="button" id="quick-start" class="quick-start">
             <span class="eyebrow">Börja här <span aria-hidden="true">F / 01</span></span>
@@ -84,7 +89,7 @@
 
         <aside class="data-notice" aria-label="Innan du använder butiksuppgifter">
           <span data-icon="info"></span>
-          <p><strong>Använd godkända, avidentifierade uppgifter.</strong> Ta bort kunduppgifter och igenkännbara enkätsvar. Använd personalkoder i scheman. Verktyget skapar instruktioner, inte analyser. Kontrollera Copilots beräkningar och godkänn schemat själv.</p>
+          <p><strong>Dela bara det som får användas på ditt arbetskonto.</strong> Gör en kopia med bara de blad eller sidor som behövs. Ta bort kunduppgifter, namn och igenkännbara enkätsvar. Använd godkända personalkoder i scheman. Kontrollera siffrorna i originalet och godkänn schemat själv.</p>
         </aside>
 
         <div class="collection-head">
@@ -119,7 +124,7 @@
         <header class="dialog-head">
           <div class="dialog-head-text">
             <span class="badge" id="detail-category"></span>
-            <h2 id="detail-title"></h2>
+            <h2 id="detail-title" tabindex="-1"></h2>
             <p id="detail-desc" class="muted"></p>
           </div>
           <button type="button" class="icon-btn star" id="detail-star" aria-pressed="false"></button>
@@ -128,14 +133,18 @@
 
         <div class="dialog-body">
           <section class="vars-panel" aria-labelledby="vars-heading">
-            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Butikens underlag</h3>
-            <p id="data-help" class="field-help muted">Använd bara uppgifter som din organisation tillåter i Microsoft Copilot Chat med arbetskontot. Ta bort personuppgifter först. Fälten töms när du laddar om fliken. Kopiering skickar inget till Copilot: klistra själv in instruktionen i chatten.</p>
-            <div class="progress-row">
-              <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
-              <span id="progress-text" class="muted"></span>
-            </div>
-            <form id="var-form" autocomplete="off" aria-describedby="data-help"></form>
+            <h3 id="vars-heading" class="panel-heading"><span class="step">01</span> Så gör du</h3>
+            <p id="data-help">Välj <strong>Kopiera instruktion</strong>. Klistra in texten i <a href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer">Copilot Chat</a> med ditt arbetskonto. Bifoga din PDF eller Excel-fil där och skicka. Ser du ingen knapp för att bifoga? Klistra in ett kort utdrag med rubriker i chatten i stället.</p>
+            <p class="field-help muted">Använd bara filer som organisationen tillåter. Ta bort namn och känsliga uppgifter även från andra blad och sidor.</p>
             <div class="tip" id="detail-tip" hidden></div>
+            <details id="field-options">
+              <summary id="field-summary">Lägg till uppgifter som saknas i filen (valfritt)</summary>
+              <div class="progress-row">
+                <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+                <span id="progress-text" class="muted"></span>
+              </div>
+              <form id="var-form" autocomplete="off" aria-describedby="data-help"></form>
+            </details>
             <div id="detail-tokens"></div>
           </section>
 
