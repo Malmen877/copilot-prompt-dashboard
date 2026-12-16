@@ -37,10 +37,9 @@ test('svensk sökning hittar rätt mall inom varje arbetsområde', () => {
     ['gårdagens försäljning', 'Försäljning', 'sales-daily'],
     ['veckoschema', 'Bemanning', 'schedule-weekly'],
     ['HRM positionsschema', 'Bemanning', 'schedule-positions'],
-    ['stämpelklocksschema', 'Bemanning', 'schedule-clock'],
-    ['schemaavvikelser', 'Bemanning', 'schedule-deviations'],
+    ['kort varsel', 'Bemanning', 'schedule-absence'],
     ['enkät teman', 'Medarbetarenkäter', 'survey-themes'],
-    ['medarbetarundersökning', 'Medarbetarenkäter', 'survey-scores'],
+    ['åtgärdsplan', 'Medarbetarenkäter', 'survey-actions'],
   ]) {
     const results = L.filterTemplates(templates, { query, category });
     assert.ok(results.some((t) => t.id === id), query);
